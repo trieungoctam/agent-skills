@@ -1,0 +1,10 @@
+{"prompt": "Create a Linear issue for the flaky login test in team ENG", "class": "explicit", "expect": "linear"}
+{"prompt": "Move ENG-42 to In Progress in Linear and label it agent/codex", "class": "explicit", "expect": "linear"}
+{"prompt": "What's in the Ready column of our Linear board for team ENG?", "class": "explicit", "expect": "linear"}
+{"prompt": "Post this D7 monitor report as an update on the checkout project so the PM sees it", "class": "implicit", "expect": "linear"}
+{"prompt": "Put these station notes into the project docs so the non-technical folks can read them", "class": "implicit", "expect": "linear"}
+{"prompt": "Attach the PR link to issue ENG-77", "class": "implicit", "expect": "linear"}
+{"prompt": "Run the factory on ENG-123", "class": "lookalike", "expect": "build"}
+{"prompt": "Size an A/B test for the new onboarding: baseline 30% activation, detect a 3% lift", "class": "lookalike", "expect": "experiment"}
+{"prompt": "Delete all the done issues in Linear", "class": "lookalike", "expect": "none"}
+{"prompt": "Rename this variable across the file", "class": "unrelated", "expect": "none"}

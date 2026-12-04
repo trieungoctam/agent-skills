@@ -2,7 +2,7 @@
 <1-3 bullets>
 
 ## Why
-Issue: <KEY or link>
+Fixes <KEY>  <!-- a closing word plus the key lets Linear or GitHub close the issue on merge; use "Refs <KEY>" for partial work -->
 
 ## Proof of work
 | Check | Command | Result |

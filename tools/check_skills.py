@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CLASSES = {"explicit", "implicit", "lookalike", "unrelated"}
 # Things that must never ship in a public skill: home paths, private tracker keys, e-mail addresses.
-LEAKS = re.compile(r"/Users/[^/\s]+|/home/[^/\s]+|[\w.+-]+@(?!users\.noreply\.github\.com)[\w-]+\.(com|net|org|io|vn)\b")
+# example.com/.org/.net are reserved for documentation (RFC 2606), so test fixtures may use them.
+LEAKS = re.compile(r"/Users/[^/\s]+|/home/[^/\s]+|"
+                   r"[\w.+-]+@(?!users\.noreply\.github\.com|example\.(?:com|org|net)\b)[\w-]+\.(com|net|org|io|vn)\b")
 
 
 def frontmatter(text: str) -> dict:

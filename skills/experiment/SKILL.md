@@ -25,6 +25,13 @@ Inside a ticket (`product/<KEY>-<slug>/`), read `ticket.md` and every earlier st
 holds the station and the gate log and is the only status record. For a one-off question with no ticket
 (for example "size this test"), answer directly with the script and offer to open a ticket.
 
+## With Linear (skill `linear`)
+If the ticket is a Linear project (`references/mapping.md` of skill `linear`):
+- Station files are project documents: **06 Experiment plan**, **07 Monitor D7**, **08 Readout**, **Learning**.
+- Every monitor look is also a project update: case 1 = on track, case 2 = at risk, case 3 or 4 = off track.
+- G3 and G5 recommendations are project updates; the person decides in Linear; copy the decision to **Ticket**.
+- Link the readout and dashboard on the build issue with `link`.
+
 ## How to run a station
 
 1. Read only the reference for the current station.

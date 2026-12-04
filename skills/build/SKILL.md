@@ -40,7 +40,19 @@ Below, `$F` is this skill's `scripts/` directory.
 | `factory-ship <wt> "<title>" <pr-body.md>` | commit all, block `.env` and tool output, push, open or update a draft PR |
 | `factory-sync <repo>` | default-branch health, update agent PRs that are behind, check summary; exit 1 when red |
 | `factory-done <wt>` | after merge/close: remove worktree and local branch (refuses if PR open or changes left) |
+| `factory-pickup <repo> --team KEY` | for a schedule: pick the next Ready Linear issue for this repo, behind a kill switch, a WIP limit and a green default branch; starts `FACTORY_FOREMAN` only if set |
 | `agent-run <agent\|auto> <read\|edit\|work> <dir>` | run any installed agent CLI headless (from skill `handoff`) |
+
+## With Linear (skill `linear`)
+When the tracker is Linear, read and write it through skill `linear` (Linear MCP, else `linear.py`):
+- Read the issue: `issue get <KEY>`; it must hold Acceptance, Validation and `Repo: owner/repo`.
+- Workpad: `comment upsert <KEY> --marker "## Agent Workpad" --body-file workpad.md`, never a second comment.
+- Moves Linear cannot see: Todo → Ready after plan approval (S only), Ready → In Progress at dispatch, plus the
+  label `agent/<writer>`. Leave PR-driven moves (In Review, Done) to Linear's GitHub integration: the branch
+  from `factory-start` holds the key and the PR body says `Fixes <KEY>`.
+- After shipping: `link <KEY> --url <pr-url> --title "PR #<n>"`.
+- Scheduled pickup: `factory-pickup <repo> --team <KEY>` (dry run unless `FACTORY_FOREMAN` is set). Turn it on
+  only after a few weeks of manual runs go well; `pickup.disabled` in the state folder stops it.
 
 ## Agents are dynamic
 Any coding-agent CLI on the machine can write or review. `$F/agent-run --list` shows installed agents,
