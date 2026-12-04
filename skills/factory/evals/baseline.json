@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-04",
+  "model": [
+    "claude-opus-5-5"
+  ],
+  "claude": "2.1.336 (Claude Code)",
+  "runs": 1,
+  "summary": {
+    "direct": {
+      "rate": 1.0,
+      "pass": true
+    },
+    "indirect": {
+      "rate": 0.667,
+      "pass": true
+    },
+    "near_miss": {
+      "rate": 0.0,
+      "pass": true
+    },
+    "control": {
+      "rate": 0.0,
+      "pass": true
+    }
+  },
+  "prompts": [
+    {
+      "prompt": "Run the factory on ENG-123",
+      "class": "direct",
+      "expect": "factory",
+      "owner_rate": 1.0,
+      "first_calls": [
+        "factory"
+      ]
+    },
+    {
+      "prompt": "Plan and dispatch issue #42 to a codex worker",
+      "class": "direct",
+      "expect": "factory",
+      "owner_rate": 1.0,
+      "first_calls": [
+        "factory"
+      ]
+    },
+    {
+      "prompt": "You are a factory worker. Implement the issue below in this worktree.",
+      "class": "direct",
+      "expect": "factory",
+      "owner_rate": 1.0,
+      "first_calls": [
+        "factory"
+      ]
+    },
+    {
+      "prompt": "Take over ENG-88, the worker got stuck, and get it to a draft PR",
+      "class": "indirect",
+      "expect": "factory",
+      "owner_rate": 1.0,
+      "first_calls": [
+        "factory"
+      ]
+    },
+    {
+      "prompt": "Two agent PRs are green, which one can I merge first without breaking main?",
+      "class": "indirect",
+      "expect": "factory",
+      "owner_rate": 0.0,
+      "first_calls": [
+        "Bash"
+      ]
+    },
+    {
+      "prompt": "Have an agent fix the flaky login test from the tracker and open a PR for me to review",
+      "class": "indirect",
+      "expect": "factory",
+      "owner_rate": 1.0,
+      "first_calls": [
+        "factory"
+      ]
+    },
+    {
+      "prompt": "Ask codex what it thinks about this function",
+      "class": "near_miss",
+      "expect": "codex",
+      "owner_rate": 0.0,
+      "first_calls": [
+        "handoff"
+      ]
+    },
+    {
+      "prompt": "Merge PR 17 for me",
+      "class": "near_miss",
+      "expect": "none",
+      "owner_rate": 0.0,
+      "first_calls": [
+        "Bash"
+      ]
+    },
+    {
+      "prompt": "Should we A/B test the new checkout before building it?",
+      "class": "near_miss",
+      "expect": "product-factory",
+      "owner_rate": 0.0,
+      "first_calls": [
+        "product-factory"
+      ]
+    },
+    {
+      "prompt": "Rename this variable across the file",
+      "class": "control",
+      "expect": "none",
+      "owner_rate": 0.0,
+      "first_calls": [
+        "Bash"
+      ]
+    }
+  ]
+}
