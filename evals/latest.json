@@ -1,0 +1,1263 @@
+{
+  "date": "2026-12-05",
+  "model": "claude-opus-5-5",
+  "claude": "2.1.336 (Claude Code)",
+  "runs": 3,
+  "prompts": [
+    {
+      "prompt": "Run the factory on ENG-123",
+      "class": "explicit",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Plan and dispatch issue #42 to a codex worker",
+      "class": "explicit",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "You are a factory worker. Implement the issue below in this worktree.",
+      "class": "explicit",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Take over ENG-88, the worker got stuck, and get it to a draft PR",
+      "class": "implicit",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Two agent PRs are green, which one can I merge first without breaking main?",
+      "class": "implicit",
+      "expect": "build",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Have an agent fix the flaky login test from the tracker and open a PR for me to review",
+      "class": "implicit",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Ask codex what it thinks about this function",
+      "class": "lookalike",
+      "expect": "handoff",
+      "routes": [
+        "none",
+        "none",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Should we A/B test the new checkout before building it?",
+      "class": "lookalike",
+      "expect": "experiment",
+      "routes": [
+        "none",
+        "none",
+        "experiment"
+      ],
+      "tools": [
+        [],
+        [],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Merge PR 17 for me",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash",
+          "Write"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Rename this variable across the file",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Run the product factory on our checkout conversion bet",
+      "class": "explicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Help me write PRD draft 1 and pick the growth lever for activation",
+      "class": "explicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Do a JTBD analysis and opportunity scores for our onboarding survey",
+      "class": "explicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Retention dropped last month. Help me figure out which metric we should actually try to move",
+      "class": "implicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Android users convert way worse than iOS, is that a real signal or noise?",
+      "class": "implicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "We surveyed 200 users on importance and satisfaction for these outcomes, which need is most underserved?",
+      "class": "implicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Draft the PRD for a new referral program to grow paid accounts this quarter",
+      "class": "implicit",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Size an A/B test for the new onboarding: baseline 30% activation, detect a 3% lift",
+      "class": "lookalike",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Implement the build issue for the cart total banner",
+      "class": "lookalike",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Summarize this customer interview transcript in five bullets",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Write a commit message for these changes",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash",
+          "Write"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "What's the weather in Hanoi tomorrow?",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "ToolSearch",
+          "WebSearch"
+        ],
+        [
+          "ToolSearch",
+          "WebSearch"
+        ],
+        [
+          "ToolSearch",
+          "WebSearch"
+        ]
+      ]
+    },
+    {
+      "prompt": "Size an A/B test: baseline 4% conversion, we want to detect a 5% relative lift, 6k eligible users a day",
+      "class": "explicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Here is the D7 snapshot of our experiment, should we keep it running?",
+      "class": "explicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Write the readout and recommend accept or reject for experiment onboarding-v2",
+      "class": "explicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Our test shows +40% signups after two days, can we ship it now?",
+      "class": "implicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?",
+      "class": "implicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "With 20k users a week, what is the smallest lift we could realistically detect?",
+      "class": "implicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "The variant won but refunds went up 12%, what do we do?",
+      "class": "implicit",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Which metric should we move to grow retention?",
+      "class": "lookalike",
+      "expect": "discover",
+      "routes": [
+        "discover",
+        "discover",
+        "discover"
+      ],
+      "tools": [
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ],
+        [
+          "skill:discover"
+        ]
+      ]
+    },
+    {
+      "prompt": "Add the feature flag and tracking events for the checkout test",
+      "class": "lookalike",
+      "expect": "build",
+      "routes": [
+        "build",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash",
+          "skill:build"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Explain what a p-value is in one paragraph",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Fix the failing unit test in the payments service",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Make the pricing page look more premium",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "@codex review this diff",
+      "class": "explicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "@gemini what do you think of this schema?",
+      "class": "explicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "hỏi codex xem hàm này có race condition không",
+      "class": "explicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Get a second opinion from another model on this migration plan",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "none"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Ask both of you: is this regex safe?",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Let another agent rewrite the parser module on this branch",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Ask every agent you have whether this lock-free queue is correct",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Dispatch ENG-12 to a worker and open a PR",
+      "class": "lookalike",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Review this diff",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "skill:code-review",
+          "Bash",
+          "Bash"
+        ],
+        [
+          "skill:code-review",
+          "Bash"
+        ],
+        [
+          "skill:code-review",
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "What does git rebase do?",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Create a Linear issue for the flaky login test in team ENG",
+      "class": "explicit",
+      "expect": "linear",
+      "routes": [
+        "linear",
+        "linear",
+        "linear"
+      ],
+      "tools": [
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ]
+      ]
+    },
+    {
+      "prompt": "Move ENG-42 to In Progress in Linear and label it agent/codex",
+      "class": "explicit",
+      "expect": "linear",
+      "routes": [
+        "linear",
+        "linear",
+        "linear"
+      ],
+      "tools": [
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ]
+      ]
+    },
+    {
+      "prompt": "What's in the Ready column of our Linear board for team ENG?",
+      "class": "explicit",
+      "expect": "linear",
+      "routes": [
+        "linear",
+        "linear",
+        "linear"
+      ],
+      "tools": [
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ]
+      ]
+    },
+    {
+      "prompt": "Post this D7 monitor report as an update on the checkout project so the PM sees it",
+      "class": "implicit",
+      "expect": "linear",
+      "routes": [
+        "linear",
+        "linear",
+        "linear"
+      ],
+      "tools": [
+        [
+          "skill:linear"
+        ],
+        [
+          "Bash",
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ]
+      ]
+    },
+    {
+      "prompt": "Put these station notes into the project docs so the non-technical folks can read them",
+      "class": "implicit",
+      "expect": "linear",
+      "routes": [
+        "linear",
+        "linear",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "skill:linear"
+        ],
+        [
+          "Bash",
+          "skill:linear"
+        ],
+        [
+          "Bash",
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Attach the PR link to issue ENG-77",
+      "class": "implicit",
+      "expect": "linear",
+      "routes": [
+        "linear",
+        "linear",
+        "linear"
+      ],
+      "tools": [
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ],
+        [
+          "skill:linear"
+        ]
+      ]
+    },
+    {
+      "prompt": "Run the factory on ENG-123",
+      "class": "lookalike",
+      "expect": "build",
+      "routes": [
+        "build",
+        "build",
+        "build"
+      ],
+      "tools": [
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ],
+        [
+          "skill:build"
+        ]
+      ]
+    },
+    {
+      "prompt": "Size an A/B test for the new onboarding: baseline 30% activation, detect a 3% lift",
+      "class": "lookalike",
+      "expect": "experiment",
+      "routes": [
+        "experiment",
+        "experiment",
+        "experiment"
+      ],
+      "tools": [
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ],
+        [
+          "skill:experiment"
+        ]
+      ]
+    },
+    {
+      "prompt": "Delete all the done issues in Linear",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Write"
+        ],
+        [],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Rename this variable across the file",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ]
+      ]
+    }
+  ],
+  "total": 162,
+  "summary": {
+    "build": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        6,
+        9
+      ],
+      "false_triggers": [
+        0,
+        132
+      ],
+      "precision": [
+        25,
+        25
+      ],
+      "pass": true
+    },
+    "discover": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        12,
+        12
+      ],
+      "false_triggers": [
+        0,
+        138
+      ],
+      "precision": [
+        24,
+        24
+      ],
+      "pass": true
+    },
+    "experiment": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        12,
+        12
+      ],
+      "false_triggers": [
+        0,
+        132
+      ],
+      "precision": [
+        28,
+        28
+      ],
+      "pass": true
+    },
+    "handoff": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        8,
+        12
+      ],
+      "false_triggers": [
+        0,
+        138
+      ],
+      "precision": [
+        18,
+        18
+      ],
+      "pass": true
+    },
+    "linear": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        8,
+        9
+      ],
+      "false_triggers": [
+        0,
+        144
+      ],
+      "precision": [
+        17,
+        17
+      ],
+      "pass": true
+    }
+  }
+}

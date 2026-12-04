@@ -1,0 +1,12 @@
+{"prompt": "Run the product factory on our checkout conversion bet", "class": "explicit", "expect": "discover"}
+{"prompt": "Help me write PRD draft 1 and pick the growth lever for activation", "class": "explicit", "expect": "discover"}
+{"prompt": "Do a JTBD analysis and opportunity scores for our onboarding survey", "class": "explicit", "expect": "discover"}
+{"prompt": "Retention dropped last month. Help me figure out which metric we should actually try to move", "class": "implicit", "expect": "discover"}
+{"prompt": "Android users convert way worse than iOS, is that a real signal or noise?", "class": "implicit", "expect": "discover"}
+{"prompt": "We surveyed 200 users on importance and satisfaction for these outcomes, which need is most underserved?", "class": "implicit", "expect": "discover"}
+{"prompt": "Draft the PRD for a new referral program to grow paid accounts this quarter", "class": "implicit", "expect": "discover"}
+{"prompt": "Size an A/B test for the new onboarding: baseline 30% activation, detect a 3% lift", "class": "lookalike", "expect": "experiment"}
+{"prompt": "Implement the build issue for the cart total banner", "class": "lookalike", "expect": "build"}
+{"prompt": "Summarize this customer interview transcript in five bullets", "class": "lookalike", "expect": "none"}
+{"prompt": "Write a commit message for these changes", "class": "unrelated", "expect": "none"}
+{"prompt": "What's the weather in Hanoi tomorrow?", "class": "unrelated", "expect": "none"}

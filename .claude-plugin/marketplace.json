@@ -1,0 +1,14 @@
+{
+  "name": "product-factory",
+  "owner": {"name": "Triệu Ngọc Tâm", "url": "https://github.com/trieungoctam"},
+  "metadata": {"description": "Product builder factory skills for coding agents"},
+  "plugins": [
+    {
+      "name": "product-factory",
+      "source": "./",
+      "description": "Frame a growth bet, test it with real statistics, build it with any installed coding agent, review it with a different model.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

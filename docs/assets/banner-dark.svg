@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="product-factory: a product builder factory for coding agents">
+<rect width="1280" height="400" rx="28" fill="#0b1120"/>
+<line x1="0" y1="0" x2="0" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="40" y1="0" x2="40" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="80" y1="0" x2="80" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="120" y1="0" x2="120" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="160" y1="0" x2="160" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="200" y1="0" x2="200" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="240" y1="0" x2="240" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="280" y1="0" x2="280" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="320" y1="0" x2="320" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="360" y1="0" x2="360" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="400" y1="0" x2="400" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="440" y1="0" x2="440" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="480" y1="0" x2="480" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="520" y1="0" x2="520" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="560" y1="0" x2="560" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="600" y1="0" x2="600" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="640" y1="0" x2="640" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="680" y1="0" x2="680" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="720" y1="0" x2="720" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="760" y1="0" x2="760" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="800" y1="0" x2="800" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="840" y1="0" x2="840" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="880" y1="0" x2="880" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="920" y1="0" x2="920" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="960" y1="0" x2="960" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1000" y1="0" x2="1000" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1040" y1="0" x2="1040" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1080" y1="0" x2="1080" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1120" y1="0" x2="1120" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1160" y1="0" x2="1160" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1200" y1="0" x2="1200" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1240" y1="0" x2="1240" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="1280" y1="0" x2="1280" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="0" x2="1280" y2="0" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="40" x2="1280" y2="40" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="80" x2="1280" y2="80" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="120" x2="1280" y2="120" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="160" x2="1280" y2="160" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="200" x2="1280" y2="200" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="240" x2="1280" y2="240" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="280" x2="1280" y2="280" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="320" x2="1280" y2="320" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="360" x2="1280" y2="360" stroke="#475569" stroke-opacity="0.18"/>
+<line x1="0" y1="400" x2="1280" y2="400" stroke="#475569" stroke-opacity="0.18"/>
+<path d="M118 232 L190 160 L262 232" fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+<circle cx="118" cy="232" r="34" fill="#0b1120" stroke="#6366f1" stroke-width="20"/>
+<circle cx="190" cy="160" r="34" fill="#0b1120" stroke="#10b981" stroke-width="20"/>
+<circle cx="262" cy="232" r="34" fill="#0b1120" stroke="#f59e0b" stroke-width="20"/>
+<text x="350" y="178" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-2" fill="#f8fafc">product-factory</text>
+<text x="352" y="228" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" fill="#94a3b8">From a growth bet to a merged, measured change.</text>
+<rect x="352" y="262" width="91" height="40" rx="20" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+<text x="397.5" y="288" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">frame</text>
+<rect x="457" y="262" width="78" height="40" rx="20" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+<text x="496.0" y="288" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">test</text>
+<rect x="549" y="262" width="91" height="40" rx="20" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+<text x="594.5" y="288" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">build</text>
+<rect x="654" y="262" width="104" height="40" rx="20" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+<text x="706.0" y="288" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">review</text>
+<rect x="772" y="262" width="104" height="40" rx="20" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+<text x="824.0" y="288" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#f8fafc">decide</text>
+<text x="352" y="350" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#94a3b8">Claude Code · Codex · Droid · pi · omp · Gemini · Cursor · OpenCode · Amp · Antigravity · Kimi</text>
+</svg>

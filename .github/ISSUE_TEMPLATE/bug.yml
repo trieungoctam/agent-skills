@@ -1,0 +1,27 @@
+name: Bug
+description: Something does not work as the docs say
+labels: [bug]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options: [discover, build, experiment, handoff, install, tools, other]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Paste the exact command and output. Remove secrets and private paths.
+    validations: {required: true}
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: macOS 15, python3 3.9, Claude Code 2.1.x, codex 0.x
+    validations: {required: true}
+  - type: textarea
+    id: doctor
+    attributes:
+      label: agent-run --list (for handoff or factory)
+      render: markdown

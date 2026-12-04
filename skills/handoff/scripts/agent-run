@@ -121,7 +121,10 @@ ADAPTERS: Dict[str, dict] = {
     "agy": {
         "bin": "agy", "prompt": "arg", "cwd": True, "family": "unknown",
         "base": ["agy", "--effort", "{effort}"],
-        "modes": {"read": ["--mode", "plan"], "edit": ["--mode", "accept-edits"], "work": ["--mode", "auto"]},
+        # Headless agy auto-denies every tool without an allow rule, file reads included.
+        "modes": {"read": ["--mode", "plan", "--settings", '{"permissions":{"allow":["read_file(*)"]}}'],
+                  "edit": ["--mode", "accept-edits", "--settings", '{"permissions":{"allow":["read_file(*)"]}}'],
+                  "work": ["--mode", "auto"]},
         "model": ["--model", "{model}"], "tail": ["-p", "{prompt}"], "unsandboxed": ["work"],
     },
     # No read-only mode in print/execute mode: edit and work only.

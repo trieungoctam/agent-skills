@@ -1,0 +1,7 @@
+dimension,segment,users,successes
+platform,ios,42000,2310
+platform,android,51000,1989
+platform,web,18000,846
+channel,organic,60000,3060
+channel,paid,38000,1520
+channel,referral,13000,565

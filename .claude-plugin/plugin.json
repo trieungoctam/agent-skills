@@ -1,0 +1,11 @@
+{
+  "name": "product-factory",
+  "version": "0.1.0",
+  "description": "Product builder factory: frame a growth bet, test it with real statistics, build it with any installed coding agent, review it with a different model. Humans decide at every gate.",
+  "author": {"name": "Triệu Ngọc Tâm", "url": "https://github.com/trieungoctam"},
+  "homepage": "https://github.com/trieungoctam/product-factory",
+  "repository": "https://github.com/trieungoctam/product-factory",
+  "license": "MIT",
+  "keywords": ["product", "discovery", "experimentation", "ab-testing", "growth", "software-factory", "coding-agents", "code-review"],
+  "skills": "./skills/"
+}
