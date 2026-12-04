@@ -1,49 +1,63 @@
 #!/usr/bin/env python3
-"""Trigger eval: does Claude Code pick the right skill for a prompt?
+"""Routing eval: does the agent load the right skill for a prompt, and only then?
 
-For every skills/<name>/evals/triggers.jsonl line {"prompt", "class", "expect"} it runs `claude -p` once per
-run in a throwaway git repo that holds only this pack's skills (no user skills, no MCP servers, plan mode),
-and scores the FIRST tool call: a Skill call for the expected skill counts as a trigger; any other first
-tool call, or none, does not.
+Every line of skills/<name>/evals/triggers.jsonl is a prompt with the route it should take:
+  {"prompt": "...", "class": "explicit|implicit|lookalike|unrelated", "expect": "<skill>|none"}
+    explicit   asks for the skill's job in its own words          expect = the skill
+    implicit   describes the job without the skill's keywords      expect = the skill
+    lookalike  sounds close but belongs to another skill or none   expect = that skill, or none
+    unrelated  ordinary coding or chat                              expect = none
 
-  python3 tools/trigger_eval.py                 # quick: every skill, 1 run per prompt
-  python3 tools/trigger_eval.py --runs 3 --skill handoff --model sonnet
-  python3 tools/trigger_eval.py --write         # also save skills/<name>/evals/baseline.json
+Each prompt runs through `claude -p` in a throwaway git repo that holds only this pack's skills (no user
+settings, no MCP servers, plan mode). A run's route is the first skill of this pack loaded during the turn,
+or none. Per skill it reports, as k/n with a Wilson 95% interval:
+  recall, explicit   share of explicit asks that loaded the skill        pass >= 90%
+  recall, implicit   share of implicit asks that loaded the skill        pass >= 60%
+  false triggers     share of prompts meant for elsewhere that loaded it pass <= 5%
+  precision          share of the skill's loads that were right (shown, not gated)
 
-Classes and pass thresholds (owner = the skill whose file holds the prompt):
-  direct    owner triggers  >= 75%      indirect  owner triggers  >= 50%
-  near_miss owner triggers  <= 5%       control   owner triggers  == 0%
-Standard library only. Uses your Claude Code login; every prompt costs a little plan quota.
+  python3 tools/trigger_eval.py                      # every prompt, 3 runs each
+  python3 tools/trigger_eval.py --runs 1 --skill handoff
+  python3 tools/trigger_eval.py --write              # save evals/latest.md and evals/latest.json
+
+Standard library only. Uses your Claude Code login; every run costs a little plan quota.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-THRESHOLDS = {"direct": (">=", 0.75), "indirect": (">=", 0.50), "near_miss": ("<=", 0.05), "control": ("<=", 0.0)}
+CLASSES = ("explicit", "implicit", "lookalike", "unrelated")
+GATES = {"explicit": 0.90, "implicit": 0.60, "false": 0.05}
+
+
+def skills() -> List[str]:
+    return sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file())
 
 
 def load_cases(only: List[str]) -> List[dict]:
     cases = []
-    for f in sorted(ROOT.glob("skills/*/evals/triggers.jsonl")):
-        owner = f.parent.parent.name
-        if only and owner not in only:
+    for name in skills():
+        f = ROOT / "skills" / name / "evals" / "triggers.jsonl"
+        if only and name not in only:
             continue
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), start=1):
             if line.strip():
                 c = json.loads(line)
-                if c.get("class") not in THRESHOLDS:
-                    raise SystemExit(f"{f}:{n}: class must be one of {', '.join(THRESHOLDS)}")
-                cases.append({**c, "owner": owner, "id": f"{owner}:{n}"})
+                if c.get("class") not in CLASSES:
+                    raise SystemExit(f"{f}:{n}: class must be one of {', '.join(CLASSES)}")
+                cases.append({**c, "file": name, "id": f"{name}:{n}"})
     return cases
 
 
@@ -51,14 +65,13 @@ def sandbox() -> Path:
     d = Path(tempfile.mkdtemp(prefix="trigger-eval-"))
     subprocess.run(["git", "init", "-q", str(d)], check=True)
     (d / ".claude" / "skills").mkdir(parents=True)
-    for s in sorted((ROOT / "skills").iterdir()):
-        if (s / "SKILL.md").is_file():
-            (d / ".claude" / "skills" / s.name).symlink_to(s)
+    for name in skills():
+        (d / ".claude" / "skills" / name).symlink_to(ROOT / "skills" / name)
     return d
 
 
-def first_tool(prompt: str, cwd: Path, model: str, timeout: int) -> Tuple[Optional[str], str, str]:
-    """Return (skill or None, first tool name or '', model id)."""
+def route(prompt: str, cwd: Path, model: str, timeout: int, pack: List[str]) -> Tuple[str, List[str], str]:
+    """Run one turn. Return (route, tools used in order, model id)."""
     cmd = ["claude", "-p", "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
            "--permission-mode", "plan", "--output-format", "stream-json", "--verbose"]
     if model:
@@ -67,10 +80,11 @@ def first_tool(prompt: str, cwd: Path, model: str, timeout: int) -> Tuple[Option
                             stderr=subprocess.DEVNULL, text=True, start_new_session=True)
     proc.stdin.write(prompt)
     proc.stdin.close()
-    deadline, used_model = time.time() + timeout, ""
+    deadline, used_model, tools, first = time.time() + timeout, "", [], None
     try:
         for line in proc.stdout:
             if time.time() > deadline:
+                tools.append("timeout")
                 break
             try:
                 ev = json.loads(line)
@@ -80,98 +94,148 @@ def first_tool(prompt: str, cwd: Path, model: str, timeout: int) -> Tuple[Option
                 used_model = ev.get("model", "")
             elif ev.get("type") == "assistant":
                 for c in ev.get("message", {}).get("content", []):
-                    if c.get("type") == "tool_use":
-                        name = c.get("name", "")
-                        skill = c.get("input", {}).get("skill", "") if name == "Skill" else ""
-                        return (skill.split(":")[-1] or None), name, used_model
+                    if c.get("type") != "tool_use":
+                        continue
+                    name = c.get("name", "")
+                    if name == "Skill":
+                        skill = str(c.get("input", {}).get("skill", "")).split(":")[-1]
+                        tools.append(f"skill:{skill}")
+                        if first is None and skill in pack:
+                            first = skill
+                            break  # the route is decided; no need to pay for the rest of the turn
+                    else:
+                        tools.append(name)
+                if first:
+                    break
             elif ev.get("type") == "result":
-                return None, "", used_model
+                break
     finally:
         try:
             os.killpg(proc.pid, 15)
         except ProcessLookupError:
             pass
         proc.wait()
-    return None, "timeout", used_model
+    return first or "none", tools, used_model
 
 
-def passes(cls: str, rate: float) -> bool:
-    op, limit = THRESHOLDS[cls]
-    return rate >= limit if op == ">=" else rate <= limit
+def wilson(k: int, n: int, z: float = 1.96) -> Tuple[float, float]:
+    if n == 0:
+        return 0.0, 0.0
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0.0, c - h), min(1.0, c + h)
+
+
+def cell(k: int, n: int) -> str:
+    if n == 0:
+        return "–"
+    lo, hi = wilson(k, n)
+    return f"{k}/{n} · {k / n:.0%} <sub>({lo:.0%}–{hi:.0%})</sub>"
+
+
+def report(cases: List[dict], runs: Dict[str, List[Tuple[str, List[str]]]], meta: dict) -> Tuple[str, dict, bool]:
+    pack = skills()
+    rows, summary, ok_all = [], {}, True
+    for s in pack:
+        exp = [r for c in cases if c["expect"] == s and c["class"] == "explicit" for r, _ in runs[c["id"]]]
+        imp = [r for c in cases if c["expect"] == s and c["class"] == "implicit" for r, _ in runs[c["id"]]]
+        other = [r for c in cases if c["expect"] != s for r, _ in runs[c["id"]]]
+        loads = [(r, c["expect"]) for c in cases for r, _ in runs[c["id"]] if r == s]
+        k_exp, k_imp = exp.count(s), imp.count(s)
+        k_false = other.count(s)
+        k_right = sum(1 for _, e in loads if e == s)
+        passed = ((not exp or k_exp / len(exp) >= GATES["explicit"])
+                  and (not imp or k_imp / len(imp) >= GATES["implicit"])
+                  and (not other or k_false / len(other) <= GATES["false"]))
+        ok_all &= passed
+        summary[s] = {"explicit": [k_exp, len(exp)], "implicit": [k_imp, len(imp)],
+                      "false_triggers": [k_false, len(other)], "precision": [k_right, len(loads)], "pass": passed}
+        rows.append(f"| `{s}` | {cell(k_exp, len(exp))} | {cell(k_imp, len(imp))} | {cell(k_false, len(other))} "
+                    f"| {cell(k_right, len(loads))} | {'✅ pass' if passed else '❌ fail'} |")
+
+    out = [f"**{meta['date']}** · {meta['model']} · {meta['claude']} · {meta['runs']} run(s) per prompt · "
+           f"{meta['prompts']} prompts · {meta['total']} runs", "",
+           "| Skill | Recall, explicit asks<br><sub>pass ≥ 90%</sub> | Recall, implicit asks<br><sub>pass ≥ 60%</sub> "
+           "| False triggers<br><sub>pass ≤ 5%</sub> | Precision | Result |",
+           "|---|---|---|---|---|---|", *rows, "",
+           "<sub>k/n · rate (Wilson 95% interval). A run counts as a load when the skill is loaded at any point "
+           "in the turn.</sub>", ""]
+
+    cols = pack + ["none"]
+    matrix = defaultdict(Counter)
+    for c in cases:
+        for r, _ in runs[c["id"]]:
+            matrix[c["expect"]][r] += 1
+    out += ["<details><summary>Confusion matrix (rows: expected route, columns: actual)</summary>", "",
+            "| Expected ↓ / actual → | " + " | ".join(f"`{c}`" for c in cols) + " |",
+            "|---|" + "---|" * len(cols)]
+    for e in cols:
+        if sum(matrix[e].values()):
+            out.append(f"| `{e}` | " + " | ".join(
+                (f"**{matrix[e][a]}**" if a == e else str(matrix[e][a] or "·")) for a in cols) + " |")
+    out += ["", "</details>", ""]
+
+    misses = []
+    for c in cases:
+        wrong = [(r, t) for r, t in runs[c["id"]] if r != c["expect"]]
+        if wrong:
+            got = ", ".join(sorted({r if r != "none" else ("none: " + (t[0] if t else "answered directly"))
+                                    for r, t in wrong}))
+            misses.append(f"| {c['class']} | {c['prompt'][:80]} | `{c['expect']}` | {len(wrong)}/{len(runs[c['id']])} → {got} |")
+    if misses:
+        out += ["<details><summary>Misrouted prompts</summary>", "",
+                "| Class | Prompt | Expected | Wrong runs → route |", "|---|---|---|---|", *misses, "", "</details>"]
+    return "\n".join(out) + "\n", summary, ok_all
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--skill", action="append", default=[], help="only this skill's prompts (repeatable)")
-    ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--skill", action="append", default=[], help="only prompts from this skill's file (repeatable)")
+    ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--model", default="")
-    ap.add_argument("--parallel", type=int, default=4)
-    ap.add_argument("--timeout", type=int, default=180)
-    ap.add_argument("--write", action="store_true", help="save skills/<name>/evals/baseline.json")
+    ap.add_argument("--parallel", type=int, default=6)
+    ap.add_argument("--timeout", type=int, default=240)
+    ap.add_argument("--write", action="store_true", help="save evals/latest.md and evals/latest.json")
     a = ap.parse_args()
 
     cases = load_cases(a.skill)
     if not cases:
-        raise SystemExit("no trigger cases found")
-    box = sandbox()
-    jobs = [(c, r) for c in cases for r in range(a.runs)]
+        raise SystemExit("no prompts found")
+    pack, box = skills(), sandbox()
+    jobs = [c for c in cases for _ in range(a.runs)]
     print(f"{len(jobs)} runs ({len(cases)} prompts x {a.runs}) in {box}", file=sys.stderr)
 
-    def one(job):
-        c, _ = job
-        skill, tool, model = first_tool(c["prompt"], box, a.model, a.timeout)
+    def one(c):
+        r, tools, model = route(c["prompt"], box, a.model, a.timeout, pack)
         print(".", end="", file=sys.stderr, flush=True)
-        return c["id"], skill, tool, model
+        return c["id"], r, tools, model
 
     with ThreadPoolExecutor(max_workers=a.parallel) as pool:
         results = list(pool.map(one, jobs))
     print(file=sys.stderr)
 
-    by_case: Dict[str, List[Tuple[Optional[str], str]]] = {}
+    runs: Dict[str, List[Tuple[str, List[str]]]] = defaultdict(list)
     models = set()
-    for cid, skill, tool, model in results:
-        by_case.setdefault(cid, []).append((skill, tool))
+    for cid, r, tools, model in results:
+        runs[cid].append((r, tools))
         if model:
             models.add(model)
-    version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
-
-    ok_all = True
-    print(f"Model: {', '.join(sorted(models)) or 'unknown'} · {version} · runs per prompt: {a.runs}\n")
-    print("| Skill | Class | Owner triggered | Threshold | Pass |")
-    print("|---|---|---|---|---|")
-    report: Dict[str, dict] = {}
-    for owner in sorted({c["owner"] for c in cases}):
-        per_class: Dict[str, List[float]] = {}
-        details = []
-        for c in [c for c in cases if c["owner"] == owner]:
-            runs = by_case[c["id"]]
-            hit = sum(s == owner for s, _ in runs) / len(runs)
-            per_class.setdefault(c["class"], []).append(hit)
-            details.append({"prompt": c["prompt"], "class": c["class"], "expect": c["expect"],
-                            "owner_rate": hit, "first_calls": [s or t or "none" for s, t in runs]})
-        summary = {}
-        for cls in THRESHOLDS:
-            if cls in per_class:
-                rate = sum(per_class[cls]) / len(per_class[cls])
-                good = passes(cls, rate)
-                ok_all &= good
-                op, limit = THRESHOLDS[cls]
-                summary[cls] = {"rate": round(rate, 3), "pass": good}
-                print(f"| {owner} | {cls} | {rate:.0%} | {op} {limit:.0%} | {'yes' if good else 'NO'} |")
-        report[owner] = {"date": time.strftime("%Y-%m-%d"), "model": sorted(models), "claude": version,
-                         "runs": a.runs, "summary": summary, "prompts": details}
-        if a.write:
-            (ROOT / "skills" / owner / "evals" / "baseline.json").write_text(
-                json.dumps(report[owner], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    print("\nMisses (prompt → first call):")
-    for owner, r in report.items():
-        for d in r["prompts"]:
-            wrong = (d["class"] in ("direct", "indirect") and d["owner_rate"] < 1) or \
-                    (d["class"] in ("near_miss", "control") and d["owner_rate"] > 0)
-            if wrong:
-                print(f"- [{owner}/{d['class']}] {d['prompt'][:90]} → {', '.join(d['first_calls'])}")
-    return 0 if ok_all else 1
+    meta = {"date": time.strftime("%Y-%m-%d"), "model": ", ".join(sorted(models)) or "unknown",
+            "claude": subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip(),
+            "runs": a.runs, "prompts": len(cases), "total": len(jobs)}
+    md, summary, ok = report(cases, runs, meta)
+    print(md)
+    if a.write:
+        d = ROOT / "evals"
+        d.mkdir(exist_ok=True)
+        (d / "latest.md").write_text(md, encoding="utf-8")
+        detail = [{"prompt": c["prompt"], "class": c["class"], "expect": c["expect"],
+                   "routes": [r for r, _ in runs[c["id"]]], "tools": [t for _, t in runs[c["id"]]]} for c in cases]
+        (d / "latest.json").write_text(json.dumps({**meta, "summary": summary, "prompts": detail}, indent=2,
+                                                  ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

@@ -34,8 +34,8 @@ python3 tools/trigger_eval.py --skill <name>          # quick: one run per promp
 python3 tools/trigger_eval.py --skill <name> --runs 3 # before a release
 ```
 
-`evals/triggers.jsonl` needs all four classes: `direct` (names the job), `indirect` (describes it without
-the keywords), `near_miss` (sounds close but belongs elsewhere) and `control` (unrelated).
+`evals/triggers.jsonl` needs all four classes: `explicit` (names the job), `implicit` (describes it without
+the keywords), `lookalike` (sounds close but belongs elsewhere) and `unrelated`. See [docs/evals](docs/evals.md).
 
 **Adding an agent to `agent-run`?** Take flags from the CLI's own `--help`, mark `unsandboxed` honestly
 for every mode that can run shell commands outside a sandbox, set its model `family`, and add a fake-agent

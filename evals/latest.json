@@ -1,0 +1,792 @@
+{
+  "date": "2026-12-05",
+  "model": "claude-opus-5-5",
+  "claude": "2.1.336 (Claude Code)",
+  "runs": 3,
+  "prompts": [
+    {
+      "prompt": "Run the factory on ENG-123",
+      "class": "explicit",
+      "expect": "factory",
+      "routes": [
+        "factory",
+        "factory",
+        "factory"
+      ],
+      "tools": [
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Plan and dispatch issue #42 to a codex worker",
+      "class": "explicit",
+      "expect": "factory",
+      "routes": [
+        "factory",
+        "factory",
+        "factory"
+      ],
+      "tools": [
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "You are a factory worker. Implement the issue below in this worktree.",
+      "class": "explicit",
+      "expect": "factory",
+      "routes": [
+        "factory",
+        "factory",
+        "factory"
+      ],
+      "tools": [
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Take over ENG-88, the worker got stuck, and get it to a draft PR",
+      "class": "implicit",
+      "expect": "factory",
+      "routes": [
+        "factory",
+        "factory",
+        "factory"
+      ],
+      "tools": [
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Two agent PRs are green, which one can I merge first without breaking main?",
+      "class": "implicit",
+      "expect": "factory",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Have an agent fix the flaky login test from the tracker and open a PR for me to review",
+      "class": "implicit",
+      "expect": "factory",
+      "routes": [
+        "factory",
+        "factory",
+        "factory"
+      ],
+      "tools": [
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Ask codex what it thinks about this function",
+      "class": "lookalike",
+      "expect": "handoff",
+      "routes": [
+        "none",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Merge PR 17 for me",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash",
+          "Bash",
+          "Write"
+        ],
+        [
+          "Bash",
+          "Bash",
+          "Write"
+        ]
+      ]
+    },
+    {
+      "prompt": "Should we A/B test the new checkout before building it?",
+      "class": "lookalike",
+      "expect": "product-factory",
+      "routes": [
+        "none",
+        "product-factory",
+        "none"
+      ],
+      "tools": [
+        [],
+        [
+          "skill:product-factory"
+        ],
+        []
+      ]
+    },
+    {
+      "prompt": "Rename this variable across the file",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "@codex review this diff",
+      "class": "explicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "@gemini what do you think of this schema?",
+      "class": "explicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "hỏi codex xem hàm này có race condition không",
+      "class": "explicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Get a second opinion from another model on this migration plan",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "none",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Ask both of you: is this regex safe?",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Let another agent rewrite the parser module on this branch",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "handoff",
+        "handoff",
+        "handoff"
+      ],
+      "tools": [
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ],
+        [
+          "skill:handoff"
+        ]
+      ]
+    },
+    {
+      "prompt": "Ask every agent you have whether this lock-free queue is correct",
+      "class": "implicit",
+      "expect": "handoff",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Dispatch ENG-12 to a worker and open a PR",
+      "class": "lookalike",
+      "expect": "factory",
+      "routes": [
+        "factory",
+        "factory",
+        "factory"
+      ],
+      "tools": [
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ],
+        [
+          "skill:factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Review this diff",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "skill:code-review",
+          "Bash",
+          "Bash",
+          "Bash"
+        ],
+        [
+          "skill:code-review",
+          "Bash",
+          "Bash",
+          "Bash"
+        ],
+        [
+          "skill:code-review",
+          "Bash",
+          "Bash",
+          "Bash",
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "What does git rebase do?",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Run the product factory on our checkout conversion bet",
+      "class": "explicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Size an A/B test: baseline 4% conversion, we want to detect a 5% relative lift, 6k eligible users a day",
+      "class": "explicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Here is the D7 snapshot of our experiment, should we keep it running?",
+      "class": "explicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Write the readout and recommend accept or reject for experiment onboarding-v2",
+      "class": "explicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Retention dropped last month. Help me figure out which metric we should actually try to move",
+      "class": "implicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Android users convert way worse than iOS, is that a real signal or noise?",
+      "class": "implicit",
+      "expect": "product-factory",
+      "routes": [
+        "none",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "Bash"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "We surveyed 200 users on importance and satisfaction for these outcomes, which need is most underserved?",
+      "class": "implicit",
+      "expect": "product-factory",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [
+          "Bash",
+          "Bash"
+        ],
+        [
+          "Bash"
+        ],
+        [
+          "Bash"
+        ]
+      ]
+    },
+    {
+      "prompt": "Our test shows +40% signups after two days, can we ship it now?",
+      "class": "implicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?",
+      "class": "implicit",
+      "expect": "product-factory",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Draft the PRD for a new referral program to grow paid accounts this quarter",
+      "class": "implicit",
+      "expect": "product-factory",
+      "routes": [
+        "product-factory",
+        "product-factory",
+        "product-factory"
+      ],
+      "tools": [
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ],
+        [
+          "skill:product-factory"
+        ]
+      ]
+    },
+    {
+      "prompt": "Implement issue ENG-212 behind a feature flag",
+      "class": "lookalike",
+      "expect": "factory",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Fix the failing unit test in the experiments service",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Make the pricing page look more premium",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Explain what a p-value is in one paragraph",
+      "class": "lookalike",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "Write a commit message for these changes",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "prompt": "What's the weather in Hanoi tomorrow?",
+      "class": "unrelated",
+      "expect": "none",
+      "routes": [
+        "none",
+        "none",
+        "none"
+      ],
+      "tools": [
+        [],
+        [],
+        []
+      ]
+    }
+  ],
+  "total": 108,
+  "summary": {
+    "factory": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        6,
+        9
+      ],
+      "false_triggers": [
+        0,
+        84
+      ],
+      "precision": [
+        18,
+        18
+      ],
+      "pass": true
+    },
+    "handoff": {
+      "explicit": [
+        9,
+        9
+      ],
+      "implicit": [
+        8,
+        12
+      ],
+      "false_triggers": [
+        0,
+        84
+      ],
+      "precision": [
+        19,
+        19
+      ],
+      "pass": true
+    },
+    "product-factory": {
+      "explicit": [
+        12,
+        12
+      ],
+      "implicit": [
+        11,
+        18
+      ],
+      "false_triggers": [
+        0,
+        75
+      ],
+      "precision": [
+        24,
+        24
+      ],
+      "pass": true
+    }
+  }
+}
