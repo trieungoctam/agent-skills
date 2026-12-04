@@ -16,7 +16,7 @@ product-factory  →  factory  →  handoff
 |---|---|---|
 | [`product-factory`](skills/product-factory/SKILL.md) | Runs a growth bet through 8 stations: objective, lever, segments, outcomes (JTBD), solution, experiment setup, monitoring, decision. Agents prepare evidence; the human decides at gates G1–G5. Statistics come from a tested stdlib script. | `python3` (3.9+) |
 | [`factory`](skills/factory/SKILL.md) | Software factory for tracker issues: plan, worker in its own git worktree, verify, draft PR, cross-model review, hand to the human. Agents never merge. | `git`, `gh`, `jq`, `python3`; any agent CLI |
-| [`handoff`](skills/handoff/SKILL.md) | Hands one question, review or edit to any installed coding agent (Codex, Claude Code, Gemini, Cursor, Droid, OpenCode, Antigravity, Kimi, Amp, or one you add) and brings the answer back. `agent-run` picks a healthy agent and falls back when one fails. | `python3`, at least one agent CLI |
+| [`handoff`](skills/handoff/SKILL.md) | Hands one question, review or edit to any installed coding agent (Factory Droid, Claude Code, Codex, pi, oh-my-pi, Gemini, Cursor, OpenCode, Antigravity, Kimi, Amp, or one you add) and brings the answer back. `agent-run` picks a healthy agent and falls back when one fails. | `python3`, at least one agent CLI |
 
 ## Install
 

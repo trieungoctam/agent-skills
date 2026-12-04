@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Hand one question or one piece of work to another coding agent installed on this machine (Codex, Claude Code, Gemini, Cursor, Droid, OpenCode, Antigravity, Kimi, Amp, or any agent added in config) and bring the answer back - a question, a code review, a second opinion, "ask both", or editing part of the code on the current branch. Use when the developer writes "@codex", "@claude", "@gemini", "@cursor", "ask another agent", "second opinion", "ask both", "hỏi codex", "hỏi gemini", "nhờ agent khác", "ý kiến thứ hai", "hỏi cả hai". Not for issues run through skill factory.
+description: Hand one question or one piece of work to another coding agent installed on this machine (Factory Droid, Claude Code, Codex, pi, oh-my-pi, Gemini, Cursor, OpenCode, Antigravity, Kimi, Amp, or any agent added in config) and bring the answer back - a question, a code review, a second opinion, "ask both", or editing part of the code on the current branch. Use when the developer writes "@droid", "@claude", "@codex", "@pi", "@gemini", "ask another agent", "second opinion", "ask both", "hỏi codex", "hỏi gemini", "nhờ agent khác", "ý kiến thứ hai", "hỏi cả hai". Not for issues run through skill factory.
 user-invocable: true
 argument-hint: "[@agent] [question or piece of work]"
 ---
@@ -17,7 +17,8 @@ Always through `scripts/agent-run`; the prompt goes through stdin, never on the 
 
 It prints the agent's final answer, then `AGENT:`, `LOG:` (and `THREAD:`/`QUOTA:` for Codex).
 - **Which agent.** The developer named one (`@gemini`) → use it. Otherwise `auto`, which picks the first
-  installed and healthy agent. For a second opinion, always add `--not <yourself>` (for example
+  installed and healthy agent in priority order: droid, claude, codex, pi, omp, then the rest
+  (override with `AGENT_RUN_ORDER`). For a second opinion, always add `--not <yourself>` (for example
   `--not claude` when you are Claude Code) so the answer comes from a different agent.
 - **What is available.** `agent-run --list` shows installed agents, their modes and health.
   `agent-run --doctor` checks each one live with a tiny prompt; run it when an agent fails or after

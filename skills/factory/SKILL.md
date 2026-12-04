@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Software-factory playbook for tracker issues worked by any installed coding agent (Codex, Claude Code, Gemini, Cursor, Droid, OpenCode and more) - foreman (plan, start a worker in its own git worktree, check its work, ship a draft PR, cross-model review, hand the PR to the human) and worker (implement one issue and prove it; the foreman commits and opens the PR). Use when asked to run, plan, dispatch, review or take over an issue (ENG-123, #42) with agents, or when a prompt says you are a factory worker. Not for one-off questions to another model, and never for merging.
+description: Software-factory playbook for tracker issues worked by any installed coding agent (Factory Droid, Claude Code, Codex, pi and more) - foreman (plan, start a worker in its own git worktree, check its work, ship a draft PR, cross-model review, hand the PR to the human) and worker (implement one issue and prove it; the foreman commits and opens the PR). Use when asked to run, plan, dispatch, review or take over an issue (ENG-123, #42) with agents, or when a prompt says you are a factory worker. Not for one-off questions to another model, and never for merging.
 ---
 
 # Software factory

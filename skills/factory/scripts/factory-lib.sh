@@ -4,7 +4,7 @@ die() { echo "$(basename "$0"): $*" >&2; exit 2; }
 
 # Branch prefixes that mark agent work, as an extended regex alternation.
 # Default: every agent agent-run knows. Override to narrow or extend.
-FACTORY_AGENTS=${FACTORY_AGENTS:-codex|claude|gemini|cursor-agent|droid|opencode|agy|kimi|amp}
+FACTORY_AGENTS=${FACTORY_AGENTS:-droid|claude|codex|pi|omp|gemini|cursor-agent|opencode|agy|kimi|amp}
 
 # owner/repo of `origin` in the git repo at $1. gh always gets -R: with an `upstream`
 # remote, gh would otherwise pick the upstream repository.

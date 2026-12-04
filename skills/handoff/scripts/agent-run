@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 # Flags come from each CLI's --help (claude 2.1, codex 0.171, gemini 0.42, cursor-agent 2026.12,
-# droid 0.141, opencode 2.4, agy 1.5, kimi 1.18, amp 2026.03). `cwd: true` = run inside <dir>.
+# droid 0.141, opencode 2.4, agy 1.5, kimi 1.18, amp 2026.03, pi, omp 19.4). `cwd: true` = run inside <dir>.
 ADAPTERS: Dict[str, dict] = {
     "codex": {
         "bin": "codex", "prompt": "stdin", "family": "openai",
@@ -86,6 +86,23 @@ ADAPTERS: Dict[str, dict] = {
         "modes": {"read": ["--mode", "plan"], "edit": ["--mode", "accept-edits"], "work": ["--mode", "auto"]},
         "model": ["--model", "{model}"], "tail": ["-p", "{prompt}"],
     },
+    # pi and omp have no approval prompts in print mode: the tool allowlist is the sandbox.
+    # read = look-only tools; edit = plus file edits, no shell; work = all tools.
+    "pi": {
+        "bin": "pi", "prompt": "arg", "cwd": True, "family": "configurable",
+        "base": ["pi", "-p", "--no-session", "--thinking", "{effort}"],
+        "modes": {"read": ["--no-tools", "--tools", "read,grep,find,ls"],
+                  "edit": ["--no-tools", "--tools", "read,grep,find,ls,edit,write"], "work": []},
+        "model": ["--model", "{model}"], "tail": ["{prompt}"],
+    },
+    "omp": {
+        "bin": "omp", "prompt": "arg", "family": "configurable",
+        "base": ["omp", "-p", "--no-session", "--cwd", "{dir}", "--thinking", "{effort}"],
+        "modes": {"read": ["--no-tools", "--tools", "read,grep,glob,search"],
+                  "edit": ["--no-tools", "--tools", "read,grep,glob,search,edit,write", "--approval-mode", "yolo"],
+                  "work": ["--approval-mode", "yolo"]},
+        "model": ["--model", "{model}"], "tail": ["{prompt}"],
+    },
     # No read-only mode in print/execute mode: edit and work only.
     "kimi": {
         "bin": "kimi", "prompt": "arg", "family": "moonshot",
@@ -99,7 +116,7 @@ ADAPTERS: Dict[str, dict] = {
         "modes": {"edit": ["--dangerously-allow-all"], "work": ["--dangerously-allow-all"]},
     },
 }
-DEFAULT_ORDER = "codex,claude,gemini,cursor-agent,droid,opencode,agy,kimi,amp"
+DEFAULT_ORDER = "droid,claude,codex,pi,omp,gemini,cursor-agent,opencode,agy,kimi,amp"
 EFFORTS = ("low", "medium", "high", "xhigh")
 TIMEOUT = int(os.environ.get("AGENT_RUN_TIMEOUT", "1800"))
 
