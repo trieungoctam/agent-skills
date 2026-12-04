@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # factory-pickup <repo-dir> --team KEY [--state Ready] [--max-wip 3]
 # Choose the next Linear issue for this repo and, only if FACTORY_FOREMAN is set, start the foreman on it.
-# Meant for a schedule (cron, launchd, CI) without any server. Needs skill `linear` next to this skill and
-# LINEAR_API_KEY or LINEAR_API_KEY_FILE.
+# Meant for a schedule (factory-tick, cron, launchd, CI) without any server. Needs skill `linear` next to this
+# skill and LINEAR_API_KEY or LINEAR_API_KEY_FILE.
 #
 # Skips (exit 0, prints why) when:
-#   - $FACTORY_STATE_DIR/pickup.disabled exists                         (kill switch)
-#   - the default branch is red                                         (factory-sync exits 1)
-#   - team issues in FACTORY_WIP_STATES reach --max-wip                (default "In Progress,In Review")
+#   - $FACTORY_STATE_DIR/pickup.disabled exists                          (kill switch)
+#   - the default branch is red                                          (factory-sync exits 1)
+#   - FACTORY_MAX_REVIEW agent PRs wait for a person (default 5)
+#   - FACTORY_MAX_INFLIGHT agent PRs are drafts in flight (default 3)
+#   - the Codex usage window is at FACTORY_MAX_QUOTA percent (default 90)
+#   - team issues in FACTORY_WIP_STATES reach --max-wip                 (default "In Progress,In Review")
 #   - no issue in --state carries "Repo: <owner/repo>"
-# Otherwise prints KEY=, TITLE=, URL= and, with FACTORY_FOREMAN set, runs it with {key} replaced, e.g.
-#   FACTORY_FOREMAN='claude -p "Use skill build as foreman on {key}; stop at every human gate."'
-# Gates stay human: size M/L issues only get a plan; agents never merge.
-set -euo pipefail
+#   - the foreman reports that it hit a usage limit                      (next tick tries again)
+# Otherwise prints KEY=, TITLE=, URL= and, with FACTORY_FOREMAN set, runs it with {key} and {repo} replaced:
+#   FACTORY_FOREMAN='claude -p "Use skill build as foreman on {key} in {repo}; stop at every human gate."'
+# Report: $FACTORY_STATE_DIR/pickup/<time>-<repo>.md. Gates stay human: size M/L issues only get a plan;
+# agents never merge.
+set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 # shellcheck source=factory-lib.sh
 . "$here/factory-lib.sh"
@@ -33,16 +38,20 @@ done
 
 linear="$here/../../linear/scripts/linear.py"
 [ -f "$linear" ] || die "skill 'linear' not found next to skill 'build'"
-state_dir=${FACTORY_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/product-factory}
-
-if [ -e "$state_dir/pickup.disabled" ]; then echo "skip: $state_dir/pickup.disabled exists"; exit 0; fi
 
 main=$(main_checkout "$repo_dir")
 repo=$(origin_repo "$main")
+mkdir -p "$FACTORY_STATE_DIR/pickup"
+report="$FACTORY_STATE_DIR/pickup/$(date +%Y%m%d-%H%M)-$(basename "$main").md"
+log() { printf '%s\n' "$*" | tee -a "$report"; }
+skip() { log "skip: $*"; exit 0; }
 
+log "# pickup · $repo · $(date '+%Y-%m-%d %H:%M')"
+if [ -e "$FACTORY_STATE_DIR/pickup.disabled" ]; then skip "$FACTORY_STATE_DIR/pickup.disabled exists"; fi
 if ! "$here/factory-sync" "$main" >/dev/null 2>&1; then
-  echo "skip: default branch of $repo is red (run factory-sync for details)"; exit 0
+  skip "default branch of $repo is red (run factory-sync for details)"
 fi
+why=$(lane_gates "$repo" pickup) || skip "$why"
 
 wip=0
 IFS=, read -r -a wip_states <<<"${FACTORY_WIP_STATES:-In Progress,In Review}"
@@ -51,24 +60,25 @@ for s in "${wip_states[@]}"; do
       | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' 2>/dev/null || echo 0)
   wip=$((wip + n))
 done
-if [ "$wip" -ge "$max_wip" ]; then echo "skip: $wip issues already in ${FACTORY_WIP_STATES:-In Progress,In Review} (max $max_wip)"; exit 0; fi
+if [ "$wip" -ge "$max_wip" ]; then skip "$wip issues already in ${FACTORY_WIP_STATES:-In Progress,In Review} (max $max_wip)"; fi
 
-set +e
 picked=$(python3 "$linear" --json pick --team "$team" --state "$state" --repo "$repo" 2>&1)
 rc=$?
-set -e
-if [ $rc -eq 3 ]; then echo "skip: no issue in $state for $repo"; exit 0; fi
-[ $rc -eq 0 ] || { echo "$picked" >&2; exit $rc; }
+if [ $rc -eq 3 ]; then skip "no issue in $state for $repo"; fi
+[ $rc -eq 0 ] || { log "$picked"; exit $rc; }
 
 key=$(printf '%s' "$picked" | python3 -c 'import json,sys; print(json.load(sys.stdin)["key"])')
-printf '%s' "$picked" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("KEY=" + d["key"]); print("TITLE=" + d["title"]); print("URL=" + d["url"])'
+log "$(printf '%s' "$picked" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("KEY=" + d["key"]); print("TITLE=" + d["title"]); print("URL=" + d["url"])')"
 
 if [ -z "${FACTORY_FOREMAN:-}" ]; then
-  echo "dry run: set FACTORY_FOREMAN to start the foreman on $key"
+  log "dry run: set FACTORY_FOREMAN to start the foreman on $key"
   exit 0
 fi
-mkdir -p "$state_dir/runs"
-log="$state_dir/runs/$(date +%Y%m%d-%H%M%S)-$key.log"
 cmd=${FACTORY_FOREMAN//\{key\}/$key}
-echo "starting foreman on $key; log: $log"
-(cd "$main" && bash -c "$cmd") >"$log" 2>&1
+cmd=${cmd//\{repo\}/$repo}
+log "starting foreman on $key"
+out=$(cd "$main" && tmo "${FACTORY_FOREMAN_TIMEOUT:-3600}" bash -c "$cmd" 2>&1)
+rc=$?
+log "## Foreman (exit $rc)" "$out"
+if usage_limited "$out"; then skip "the foreman hit its usage limit; the next tick tries again"; fi
+exit 0

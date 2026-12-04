@@ -58,6 +58,9 @@ All deterministic steps are scripts, so the model never improvises git. They nee
 | `factory-sync <repo>` | default-branch health, update agent PRs that are behind, summarise checks; exit 1 when red |
 | `factory-done <wt>` | after merge or close: remove the worktree and local branch; refuses while the PR is open or changes remain |
 | `factory-pickup <repo> --team KEY` | for a schedule: pick the next Ready Linear issue; dry run unless `FACTORY_FOREMAN` is set |
+| `factory-tick <repo> [pickup options]` | hourly job: `factory-sync` always, pickup only when `pickup.enabled` exists |
+| `factory-chore <repo> <chore>` | chore lane: one machine-verified change per run, cross-model review, PR |
+| `factory-stats <repo> [days]` | PRs per agent, hours to merge, rework, queue sizes |
 | `agent-run …` | run any installed agent CLI (from [`handoff`](handoff.md)) |
 
 ## Who writes, who reviews
@@ -84,6 +87,36 @@ With skill [`linear`](linear.md) installed and connected, the foreman reads the 
 one upserted comment, sets `agent/<writer>`, moves Todo → Ready (size S) and Ready → In Progress, and links the
 PR. Everything a PR changes (In Review, Done) is left to **Linear's GitHub integration**: branch names carry
 the issue key and PR bodies say `Fixes <KEY>`.
+
+### Chore lane
+
+A chore is a small bash contract that a schedule can run again and again, one safe step at a time:
+
+```bash
+CHORE_SLUG=no-explicit-any
+chore_target()  { …; }   # "<target> <count>" for the next piece of work, nothing when done
+chore_prompt()  { …; }   # the worker prompt
+chore_verify()  { …; }   # deterministic check; non-zero = do not ship
+chore_title()   { …; }   # Conventional Commit title
+```
+
+`factory-chore <repo> <name>` creates a worktree, lets the writer (`FACTORY_CHORE_WRITER`, default codex) do
+one step, runs `chore_verify`, asks a reviewer from a different model family, ships a draft PR, and marks it
+ready only when the review passes and CI is green. With `FACTORY_LINEAR_TEAM` set it also files a Linear issue.
+The example [`no-explicit-any`](../skills/build/chores/no-explicit-any.sh) removes explicit `any` from one
+package per run and locks the rule for that package, so the count only goes down.
+
+### Gates shared by every scheduled run
+
+| Gate | Default | Switch |
+|---|---|---|
+| kill switch | off | `<lane>.disabled` in `~/.local/state/product-factory/` |
+| agent PRs waiting for a person | 5 | `FACTORY_MAX_REVIEW` |
+| agent PRs in flight (drafts) | 3 | `FACTORY_MAX_INFLIGHT` |
+| Codex usage window | 90% | `FACTORY_MAX_QUOTA` |
+| agent out of usage | skip, retry next tick | – |
+
+`factory-stats` shows whether the lanes help: merged PRs per agent, hours to merge, and rework.
 
 ### Scheduled pickup
 

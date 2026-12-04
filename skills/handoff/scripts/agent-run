@@ -351,6 +351,14 @@ def stop_group(pgid: int) -> None:
             time.sleep(0.1)
 
 
+def logged_in(cmd: List[str]) -> bool:
+    """Run the adapter's login check; a missing program counts as not logged in, never as a crash."""
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def run_process(cmd: List[str], stdin_data: str, cwd: Optional[str], timeout: int, log: Path) -> Tuple[int, str, str]:
     """Run the agent in its own process group. Output goes to files, not pipes, so a background child that
     keeps the output open cannot make us wait for the timeout after the agent itself has exited."""
@@ -580,7 +588,7 @@ def _main(argv: List[str]) -> int:
     if thread and spec.get("bin") != "codex":
         raise Refusal("--thread is only supported for codex")
     check_dir(mode, d)
-    if spec.get("login") and subprocess.run(spec["login"], capture_output=True).returncode != 0:
+    if spec.get("login") and not logged_in(spec["login"]):
         raise Refusal(f"{agent} is not logged in; log in from a terminal first", 4)
 
     prompt = sys.stdin.read()

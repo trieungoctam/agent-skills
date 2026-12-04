@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# factory-stats <repo-dir> [days=7]
+# Factory numbers from GitHub for PRs on agent branches (prefixes in FACTORY_AGENTS): opened, merged, closed
+# without merge and open per agent; median hours to merge; rework (closed without merge, a GitHub proxy:
+# issues sent back to Todo live in the tracker); and the two queue limits of skill build.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=factory-lib.sh
+. "$here/factory-lib.sh"
+[ $# -ge 1 ] || die "usage: factory-stats <repo-dir> [days]"
+repo=$(origin_repo "$(main_checkout "$1")"); days=${2:-7}
+since=$(date -u -v-"${days}"d +%Y-%m-%d 2>/dev/null || date -u -d "$days days ago" +%Y-%m-%d)
+
+gh pr list -R "$repo" --state all --limit 300 \
+  --json number,headRefName,state,isDraft,createdAt,mergedAt,title |
+jq -r --arg since "$since" --arg repo "$repo" --arg days "$days" --arg re "^($FACTORY_AGENTS)/" \
+      --argjson maxr "$FACTORY_MAX_REVIEW" --argjson maxi "$FACTORY_MAX_INFLIGHT" '
+  def hours($a; $b): ((($b|fromdateiso8601) - ($a|fromdateiso8601)) / 3600);
+  def median: sort | if length == 0 then null elif length % 2 == 1 then .[length/2|floor]
+              else (.[length/2-1] + .[length/2]) / 2 end;
+  [ .[] | select(.headRefName | test($re)) | .agent = (.headRefName | split("/")[0]) ] as $all
+  | ($all | map(select(.createdAt >= $since))) as $win
+  | ($all | map(select(.state == "OPEN"))) as $open
+  | ($win | map(select(.state == "MERGED"))) as $merged
+  | ($win | map(select(.state == "CLOSED"))) as $closed
+  | "factory-stats \($repo), last \($days) days (since \($since))",
+    "",
+    "| agent | opened | merged | closed unmerged | open |",
+    "|---|---|---|---|---|",
+    ( $win | group_by(.agent)[] | . as $g
+      | "| \($g[0].agent) | \($g|length) | \($g|map(select(.state=="MERGED"))|length) | \($g|map(select(.state=="CLOSED"))|length) | \($g|map(select(.state=="OPEN"))|length) |" ),
+    "",
+    "- Merged: \($merged|length). Hours to merge (median): \($merged | map(hours(.createdAt; .mergedAt)) | median // "n/a" | if type=="number" then (.*10|round/10|tostring) else . end)",
+    "- Rework (proxy: closed without merge): \(if ($merged|length)+($closed|length) == 0 then "n/a" else (100 * ($closed|length) / (($merged|length)+($closed|length)) | round | tostring) + "%" end)",
+    "- In flight (draft PRs): \($open|map(select(.isDraft))|length)/\($maxi)",
+    "- Waiting for a person (ready PRs): \($open|map(select(.isDraft|not))|length)/\($maxr)",
+    ( $open | map(select(.isDraft|not)) | .[] | "  - #\(.number) \(.title)" )'
