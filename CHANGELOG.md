@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0]
+
+### Added
+- Four skills on one production line: `discover` (stations 1–5, gates G1–G2, `discovery.py` for segment
+  scans and opportunity scores), `build` (software factory: worktree per issue, draft PR, cross-model review;
+  agents never merge) and `experiment` (stations 6–8, gates G3–G5, `expstats.py` for sample size, MDE, SRM,
+  sequential monitoring, readout with Holm correction and false positive risk).
+- `handoff`: `agent-run` hands work to any installed coding agent (Droid, Claude Code, Codex, pi, omp,
+  Gemini, Cursor, OpenCode, Antigravity, Kimi, Amp, or one added in config), with health checks,
+  fallback, a sandbox gate for agents that run shell unsandboxed, and reviewer choice by model family.
+- `linear`: bets as Linear projects, station files as project documents, gates and monitoring looks as
+  project updates with health; `linear.py` (standard library, no delete command) for harnesses without the
+  Linear MCP; a no-code setup guide.
+- `build`: `factory-pickup` picks the next Ready Linear issue on a schedule behind a kill switch, a WIP
+  limit and a green default branch; PR bodies say `Fixes <KEY>` so Linear moves statuses on its own.
+- Claude Code plugin and marketplace manifests; Codex installs the same plugin.
+- `install.sh` links the skills for every installed harness (Claude Code, Codex, Droid, pi, omp,
+  Gemini, Cursor, OpenCode, Amp, Antigravity, Kimi), or for one project.
+- Routing evals (`tools/trigger_eval.py`: recall, false triggers and precision with Wilson intervals) and
+  skill lint (`tools/check_skills.py`).
+- CI on Linux (Python 3.12, 3.13) and macOS system Python, with shellcheck.

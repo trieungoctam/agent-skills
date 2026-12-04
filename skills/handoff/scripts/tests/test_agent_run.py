@@ -221,3 +221,19 @@ class Families(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BuiltinAdapters(unittest.TestCase):
+    """Guards on built-in adapter flags that were checked against the real CLIs."""
+
+    def test_read_modes_never_skip_permissions(self):
+        for name, spec in ar.ADAPTERS.items():
+            flags = " ".join(spec["modes"].get("read", []))
+            for bad in ("dangerously", "yolo", "bypass", "--force", "allow-all"):
+                self.assertNotIn(bad, flags, f"{name} read mode")
+
+    def test_agy_read_allows_file_reads_only(self):
+        read = ar.ADAPTERS["agy"]["modes"]["read"]
+        settings = json.loads(read[read.index("--settings") + 1])
+        self.assertEqual(settings["permissions"]["allow"], ["read_file(*)"])
+        self.assertIn("plan", read)

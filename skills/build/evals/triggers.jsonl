@@ -1,0 +1,10 @@
+{"prompt": "Run the factory on ENG-123", "class": "explicit", "expect": "build"}
+{"prompt": "Plan and dispatch issue #42 to a codex worker", "class": "explicit", "expect": "build"}
+{"prompt": "You are a factory worker. Implement the issue below in this worktree.", "class": "explicit", "expect": "build"}
+{"prompt": "Take over ENG-88, the worker got stuck, and get it to a draft PR", "class": "implicit", "expect": "build"}
+{"prompt": "Two agent PRs are green, which one can I merge first without breaking main?", "class": "implicit", "expect": "build"}
+{"prompt": "Have an agent fix the flaky login test from the tracker and open a PR for me to review", "class": "implicit", "expect": "build"}
+{"prompt": "Ask codex what it thinks about this function", "class": "lookalike", "expect": "handoff"}
+{"prompt": "Should we A/B test the new checkout before building it?", "class": "lookalike", "expect": "experiment"}
+{"prompt": "Merge PR 17 for me", "class": "lookalike", "expect": "none"}
+{"prompt": "Rename this variable across the file", "class": "unrelated", "expect": "none"}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Build"
+  short_description: "Turn a tracker issue into a reviewed draft PR with any coding agent; humans merge"

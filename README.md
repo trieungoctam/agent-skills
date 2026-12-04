@@ -1,58 +1,131 @@
-# agent-skills
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img alt="product-factory: from a growth bet to a merged, measured change" src="docs/assets/banner-light.svg" width="100%">
+  </picture>
+</p>
 
-Small, independent, measured agent skills for Claude Code and Codex.
+<p align="center">
+  <a href="https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab.svg">
+  <img alt="harnesses: 11" src="https://img.shields.io/badge/harnesses-11-10b981.svg">
+  <img alt="dependencies: none" src="https://img.shields.io/badge/dependencies-none-6366f1.svg">
+</p>
 
-## Product builder factory
+<p align="center">
+  <a href="docs/getting-started.md">Getting started</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/harnesses.md">Harnesses</a> ·
+  <a href="docs/evals.md">Evals</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-Three skills that chain from a product question to a merged change. Each one also works on its own.
+**product-factory** is a production line for growth bets, built as agent skills. Agents find what is worth
+building, build it, and test whether it worked, using whichever coding agents you already have. People decide
+at every gate, and every number comes from a script anyone can re-run.
 
+```mermaid
+flowchart LR
+    D["<b>discover</b><br/>what is worth building?"] -- "build issue" --> B["<b>build</b><br/>issue → reviewed PR"]
+    B -- "merged behind a flag" --> E["<b>experiment</b><br/>did it work?"]
+    E -- "learning" --> D
+    H(["<b>handoff</b><br/>ask another agent"]) -.- B
+    L(["<b>linear</b><br/>status, docs, decisions"]) -.- D & B & E
 ```
-product-factory  →  factory  →  handoff
- (why / what /       (build:      (any other agent:
-  test / decide)      issue → PR)  review, opinion)
-```
 
-| Skill | What it does | Needs |
+## Skills
+
+| Skill | Question it answers | You decide |
 |---|---|---|
-| [`product-factory`](skills/product-factory/SKILL.md) | Runs a growth bet through 8 stations: objective, lever, segments, outcomes (JTBD), solution, experiment setup, monitoring, decision. Agents prepare evidence; the human decides at gates G1–G5. Statistics come from a tested stdlib script. | `python3` (3.9+) |
-| [`factory`](skills/factory/SKILL.md) | Software factory for tracker issues: plan, worker in its own git worktree, verify, draft PR, cross-model review, hand to the human. Agents never merge. | `git`, `gh`, `jq`, `python3`; any agent CLI |
-| [`handoff`](skills/handoff/SKILL.md) | Hands one question, review or edit to any installed coding agent (Factory Droid, Claude Code, Codex, pi, oh-my-pi, Gemini, Cursor, OpenCode, Antigravity, Kimi, Amp, or one you add) and brings the answer back. `agent-run` picks a healthy agent and falls back when one fails. | `python3`, at least one agent CLI |
+| [**discover**](docs/discover.md) | **What is worth building?** Objective, the one metric to move, segments, user needs, a solution and one build issue. | G1 the lever · G2 the problem |
+| [**build**](docs/build.md) | **How do we ship it safely?** Issue → worker in its own worktree → verified draft PR → review by a different model. | the plan (M/L) · the merge |
+| [**experiment**](docs/experiment.md) | **Did it work?** A pre-registered A/B test, safety monitoring, readout and decision. | G3 launch · G4 each look · G5 ship or kill |
+| [**handoff**](docs/handoff.md) | **Who else should look?** One question, review or edit to any installed agent, with a different model for reviews. | what to do with the answer |
+| [**linear**](docs/linear.md) | **Where does everyone follow along?** Bets as Linear projects, stations as documents, gates as updates. | everything, from Linear |
+
+Each skill works on its own. The stages hand over through one `Ticket` document, in Linear or in the repo.
 
 ## Install
 
-Link the skill folders where your agent looks for skills:
+<table>
+<tr><td><b>Claude Code</b></td><td>
+
+```
+/plugin install product-factory --marketplace trieungoctam/product-factory
+```
+
+</td></tr>
+<tr><td><b>Codex</b></td><td>
 
 ```bash
-git clone https://github.com/trieungoctam/agent-skills.git
-for s in agent-skills/skills/*/; do
-  ln -s "$PWD/$s" ~/.claude/skills/   # Claude Code
-  ln -s "$PWD/$s" ~/.agents/skills/   # Codex
-done
+codex plugin marketplace add trieungoctam/product-factory
+codex plugin add product-factory@product-factory
 ```
+
+</td></tr>
+<tr><td><b>Everything else</b><br/><sub>Droid · pi · omp · Gemini · Cursor · OpenCode · Amp · Antigravity · Kimi</sub></td><td>
+
+```bash
+git clone https://github.com/trieungoctam/product-factory.git && cd product-factory
+./install.sh --dry-run && ./install.sh
+```
+
+</td></tr>
+</table>
+
+`install.sh` links the skills into the folder each installed harness reads, never replaces a skill you already
+have, and `--uninstall` removes only its own links. Details: [Supported harnesses](docs/harnesses.md).
+Connect Linear in ten minutes without code: [Linear setup](skills/linear/references/setup.md).
+
+## Try it
+
+Ask in plain language; the right skill loads by itself.
+
+```text
+Retention dropped last month. Which metric should we actually try to move?
+Size an A/B test: baseline 4% conversion, detect a 5% relative lift, 6k eligible users a day.
+Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?
+Run the factory on ENG-123
+@codex review this diff
+Post this D7 monitor report as an update on the checkout project.
+```
+
+The numbers come from scripts, not from the model:
+
+```console
+$ python3 skills/experiment/scripts/expstats.py srm --counts control=100083,variant=92443
+chi2 303.18, p 6.69e-68 → MISMATCH: do not read results; find the cause
+```
+
+## Built to be trusted
+
+| | |
+|---|---|
+| **People decide** | Five gates (G1–G5) and the merge belong to a person. Agents recommend with evidence, then stop. |
+| **Real statistics** | Sample size, MDE, sample-ratio checks, sequential monitoring, Holm correction, false positive risk; tested against published numbers. |
+| **Cross-model review** | The reviewer is always a different model family from the writer. |
+| **Safe by default** | Agents that run shell commands without a sandbox are refused until you opt in. Agents never merge, never push to the default branch, never delete in Linear. |
+| **Measured** | Each skill's routing is evaluated: it should load when asked for its job and stay quiet otherwise. [Results](docs/evals.md). |
+| **Free and light** | Standard-library Python and shell. No API keys beyond your own logins, no servers, no packages. |
 
 ## Checks
 
 ```bash
-python3 -m unittest discover -s skills/product-factory/scripts/tests   # statistics
-python3 -m unittest discover -s skills/handoff/scripts/tests           # agent-run, fake agents
-python3 -m unittest discover -s skills/factory/scripts/tests           # ship/done, fake gh
-bash -n skills/factory/scripts/factory-*
-skills/handoff/scripts/agent-run --list      # installed agents, modes, health
-skills/handoff/scripts/agent-run --doctor    # live check with a tiny prompt (uses a little quota)
+python3 tools/check_skills.py                       # structure, links, privacy
+for t in skills/*/scripts/tests tests; do python3 -m unittest discover -s "$t"; done
+python3 tools/trigger_eval.py                       # routing evals (uses your Claude Code quota)
 ```
 
-CI runs all of these on Python 3.9 and 3.12, plus shellcheck. Each skill has `evals/triggers.jsonl`:
-prompts that should and should not trigger it.
+CI runs everything except the routing evals on Linux (Python 3.12, 3.13) and macOS's own `python3`, plus
+shellcheck.
 
-## Safety defaults
+## Contributing
 
-- `agent-run` never uses an agent for `read` unless it has a real read-only mode.
-- Agents that run shell commands with your full user rights (see `agent-run --list`) are refused for
-  `edit`/`work` until you opt in with `AGENT_RUN_ALLOW_UNSANDBOXED=<agent>`. Do that only on a machine or
-  container without production credentials.
-- Reviews pick a different model family from the writer (`--writer`).
-- Agents never merge; `factory-ship` opens draft PRs and refuses `.env` files and the default branch.
+Ideas, agent adapters and new skills are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md). Questions go to
+[Discussions](https://github.com/trieungoctam/product-factory/discussions); security reports to
+[SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT
+[MIT](LICENSE)

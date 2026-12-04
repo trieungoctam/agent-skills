@@ -1,0 +1,12 @@
+{"prompt": "Size an A/B test: baseline 4% conversion, we want to detect a 5% relative lift, 6k eligible users a day", "class": "explicit", "expect": "experiment"}
+{"prompt": "Here is the D7 snapshot of our experiment, should we keep it running?", "class": "explicit", "expect": "experiment"}
+{"prompt": "Write the readout and recommend accept or reject for experiment onboarding-v2", "class": "explicit", "expect": "experiment"}
+{"prompt": "Our test shows +40% signups after two days, can we ship it now?", "class": "implicit", "expect": "experiment"}
+{"prompt": "Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?", "class": "implicit", "expect": "experiment"}
+{"prompt": "With 20k users a week, what is the smallest lift we could realistically detect?", "class": "implicit", "expect": "experiment"}
+{"prompt": "The variant won but refunds went up 12%, what do we do?", "class": "implicit", "expect": "experiment"}
+{"prompt": "Which metric should we move to grow retention?", "class": "lookalike", "expect": "discover"}
+{"prompt": "Add the feature flag and tracking events for the checkout test", "class": "lookalike", "expect": "build"}
+{"prompt": "Explain what a p-value is in one paragraph", "class": "lookalike", "expect": "none"}
+{"prompt": "Fix the failing unit test in the payments service", "class": "unrelated", "expect": "none"}
+{"prompt": "Make the pricing page look more premium", "class": "unrelated", "expect": "none"}
