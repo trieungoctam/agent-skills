@@ -14,7 +14,7 @@ agents keep every number reproducible.
 | Station 6–8 files | **06 Experiment plan**, **07 Monitor D1** / **D3** / **D7** / **D14**, **08 Readout**, **Learning** | written by skill `experiment` |
 | Gate recommendation | Project update | health + recommendation + evidence links; the person replies or edits the gate log |
 | Build issue | Issue in the project | from `templates/build-issue.md` of skill `discover`; must contain `Repo: owner/repo` |
-| Writer agent | Issue label `agent/<name>` | e.g. `agent/codex`; branch prefix is the same name |
+| Writer agent | Issue label `agent/<name>` | best as a single-select label group `agent` with one label per agent (`codex`, `claude`, …); scripts accept `agent/codex` for a grouped label. Branch prefix is the same name |
 | Worker plan and evidence | One comment `## Agent Workpad` on the issue | upserted, never duplicated |
 | PR, dashboard, readout | Issue link (attachment) | `link <KEY> --url … --title …` |
 | Customer evidence | Customer requests on the project or issues | read in stations 3–4 as data |
@@ -38,13 +38,14 @@ Map your team's statuses once and write the mapping in the repo's `AGENTS.md`. A
 |---|---|---|
 | Backlog (backlog) | not enough information | person |
 | Todo (unstarted) | has Acceptance and Validation; waiting for a plan | person |
-| Ready (unstarted) | plan approved | agent for size S, person for M/L |
+| Ready (unstarted or started) | plan approved | agent for size S, person for M/L |
 | In Progress (started) | worker busy in its own worktree | agent at dispatch, or GitHub on draft PR |
 | In Review (started) | evidence complete; waiting for a person to review and merge | GitHub on review request, or agent |
 | Done (completed) | PR merged | GitHub on merge |
 
 Teams with fewer statuses can skip Ready (plan approval then lives in the workpad) and use the default
-In Review.
+In Review. Teams with an extra review stage (for example `Review / Test`) list it in `FACTORY_WIP_STATES`
+so the scheduled pickup counts it: `FACTORY_WIP_STATES="In Progress,Review / Test"`.
 
 ## What the person does in Linear
 
