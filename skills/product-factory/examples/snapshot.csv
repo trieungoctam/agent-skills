@@ -1,0 +1,7 @@
+metric,role,kind,arm,n,sum,sum_sq,direction
+checkout_conversion,primary,proportion,control,31234,1557,,increase
+checkout_conversion,primary,proportion,variant,31234,1678,,increase
+refund_rate,guardrail,proportion,control,31234,300,,decrease
+refund_rate,guardrail,proportion,variant,31234,310,,decrease
+page_load_ms,guardrail,mean,control,31234,37480800,47790000000,decrease
+page_load_ms,guardrail,mean,variant,31234,37605700,48040000000,decrease
