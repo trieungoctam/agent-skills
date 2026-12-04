@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# factory-done <worktree>
+# After the human merged (or closed) the PR: remove the issue's worktree and its local branch.
+# Refuses while the PR is open or the worktree has uncommitted changes (never --force).
+set -euo pipefail
+. "$(dirname "$0")/factory-lib.sh"
+[ $# -eq 1 ] || die "usage: factory-done <worktree>"
+wt=$(cd "$1" 2>/dev/null && pwd -P) || die "cannot enter $1"
+main=$(main_checkout "$wt"); [ "$wt" != "$main" ] || die "$wt is the main checkout, not a worktree"
+branch=$(git -C "$wt" symbolic-ref --short -q HEAD) || die "detached HEAD"
+repo=$(origin_repo "$main")
+state=$(gh pr view "$branch" -R "$repo" --json state -q .state 2>/dev/null || echo NONE)
+case $state in
+  MERGED|CLOSED) ;;
+  *) die "the PR for $branch is $state; clean up only after it is merged or closed" ;;
+esac
+[ -z "$(git -C "$wt" status --porcelain)" ] || die "$wt has uncommitted changes; ask the human before discarding them"
+git -C "$main" worktree remove "$wt"
+git -C "$main" branch -D "$branch" >/dev/null
+echo "removed $wt and branch $branch (PR $state)"

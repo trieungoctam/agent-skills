@@ -1,0 +1,109 @@
+---
+name: factory
+description: Software-factory playbook for tracker issues worked by coding agents - foreman (plan, start a worker in its own git worktree, check its work, ship a draft PR, cross-model review, hand the PR to the human) and worker (implement one issue and prove it; the foreman commits and opens the PR). Use when asked to run, plan, dispatch, review or take over an issue (ENG-123, #42) with agents, or when a prompt says you are a factory worker. Not for one-off questions to another model, and never for merging.
+---
+
+# Software factory
+
+The issue tracker is the control panel. One issue, one worktree, one branch, one PR, one writing agent.
+The writer is never the reviewer. The human approves plans for size M/L and **merges**; agents never merge.
+
+## Issue states
+
+| State | Meaning | Moved by |
+|---|---|---|
+| Backlog | Not enough information | human |
+| Todo | Has Acceptance + Validation; waiting for a plan | human |
+| Ready | Plan approved (S: foreman approves; M/L: human approves) | foreman (S) / human (M/L) |
+| In Progress | Worker is working in a worktree | foreman |
+| Review | Draft PR open; cross-review and Validation rerun | foreman |
+| In Review | Evidence complete; waiting for the human to review and merge | foreman |
+| Done | PR merged | human / tracker integration |
+
+Map these to your tracker's states once and write the mapping in the repo's `AGENTS.md`.
+Rework: the human moves the issue back to **Todo** with a comment "Rework: …". The foreman writes a new plan
+on a new branch from the default branch.
+
+## Limits
+- At most 3 issues in In Progress + Review at once. In Review reaches 5: stop dispatching, tell the human.
+- Cross-review at most 2 rounds; CI fixes at most 2 rounds. Beyond that, move to In Review with a note; the
+  human decides.
+- Agent usage quota near its limit: stop dispatching, tell the human.
+
+## Scripts
+`scripts/` holds the deterministic steps so the model never improvises git. They need `git`, `gh`, `jq`.
+Below, `$F` is this skill's `scripts/` directory.
+
+| Script | Does |
+|---|---|
+| `factory-start <repo> <KEY> <agent> <slug>` | fetch, worktree `<repo>.wt/<key>` on branch `<agent>/<key>-<slug>` from the default branch, run worktree setup |
+| `factory-ship <wt> "<title>" <pr-body.md>` | commit all, block `.env` and tool output, push, open or update a draft PR |
+| `factory-sync <repo>` | default-branch health, update agent PRs that are behind, check summary; exit 1 when red |
+| `factory-done <wt>` | after merge/close: remove worktree and local branch (refuses if PR open or changes left) |
+
+Agent branch prefixes default to `codex|claude`; set `FACTORY_AGENTS="codex|claude|other"` to change.
+
+## Foreman
+
+1. **Take work.** Only issues in Todo/Ready with Acceptance and Validation (`templates/issue.md`).
+   Missing: comment a question and leave the state alone.
+2. **Plan.** Read the repo's `AGENTS.md`/`CLAUDE.md` and the related code. Create or update **exactly one**
+   comment `## Agent Workpad` (`templates/workpad.md`): files to change, steps, risks, how to verify.
+   Size S: move to Ready. Size M/L: keep in Todo and ask the human to approve the plan.
+3. **Dispatch (Ready).** Never work in the main checkout; the human may have work in progress there.
+   ```bash
+   $F/factory-start <repo> ENG-123 codex <slug>     # prints WORKTREE= and BRANCH=
+   ```
+   Move to In Progress. Write the prompt from `templates/worker-prompt.md` (issue, plan, Acceptance,
+   Validation, write scope) and run the worker headless, for example:
+   ```bash
+   codex exec -s workspace-write -C <wt> - < prompt.md > worker.log 2>&1
+   ```
+   With skill `codex` installed, `<codex-skill>/scripts/codex-run work <wt> medium < prompt.md` does the same
+   and prints `THREAD`/`QUOTA`/`LOG`. Record the log path in the workpad. Run issues in parallel only when their write scopes do not overlap.
+4. **Check the worker.** Do not trust its report: read `git -C <wt> status` and `git -C <wt> diff`, rerun
+   every Validation command. Gaps go back to the worker (one round each). When it passes, write the PR body
+   from `templates/pr.md` to a file outside the repo, then:
+   ```bash
+   $F/factory-ship <wt> "<type>(<scope>): <summary> (ENG-123)" <pr-body.md>
+   ```
+   Repo hooks (tests, commitlint) run at commit; red goes back to the worker.
+5. **Cross-review** (move to Review). Writer Codex → Claude reviews (fresh subagent or `claude -p`,
+   read-only). Writer Claude → Codex reviews (`codex exec -s read-only -C <wt> - < review.md`), prompt from
+   `templates/review-prompt.md`. The reviewer gets the issue and the diff, never the writer's self-assessment.
+   `BLOCK` → back to the worker (max 2 rounds). `PASS` → step 6.
+6. **Hand to the human.** Wait for CI (`gh pr checks <n> --watch`). Red because of the PR: back to the
+   worker. Red before the PR: prove it (same failure on the default branch), open a separate issue, note it
+   in the PR. With full Proof of work: `gh pr ready <n>`, move to In Review, update the workpad, comment a
+   3-line summary.
+7. **Merge (human) and after.** Without "require branches to be up to date", two green PRs can still break
+   the default branch together. Merge **one PR at a time**; after each merge run `$F/factory-sync <repo>`
+   and merge the next only when it is green on the new base. Default branch red: stop dispatching, open a
+   fix issue with top priority. Clean up with `$F/factory-done <wt>`.
+8. **Learn from failures.** The same worker mistake twice: propose a harness fix (lint, test, `AGENTS.md`,
+   this skill), not only a better prompt.
+
+## Worker
+
+You get one issue in its own worktree. The prompt has Acceptance, Validation and a write scope.
+1. Read `AGENTS.md`/`CLAUDE.md`. Edit only inside the write scope; needing more means stop and report it.
+2. Reproduce the problem or record current behaviour before changing anything; note command and result.
+3. Follow the plan. Note every deviation and why.
+4. Run **every** Validation command; fix until green. Never delete or loosen a test to get green.
+5. **Do not commit, push or open a PR.** Leave changes uncommitted; the foreman ships them.
+6. The final message is the report, with exactly these sections: Result, Files changed, Validation
+   (command → short result), Proposed commit title (Conventional Commits with the issue key), Deviations
+   from plan, Out of scope (for the foreman to file), Uncertain.
+Never merge, push to the default branch, force push, use `--no-verify`, or spawn sub-agents.
+Dependency bumps: edit the version specifier and refresh only the lockfile entry; avoid commands that
+re-resolve every transitive dependency.
+
+## A repo is factory-ready when
+1. `AGENTS.md` (or `CLAUDE.md`) is short and works as an index; it maps tracker states and names the commands.
+2. One command checks everything in under about 5 minutes.
+3. Agents cannot push to the default branch (GitHub ruleset, or a repo git hook where rulesets are unavailable).
+4. CI runs on PRs. `.env.example` exists; agents never need production secrets.
+5. A worktree runs on its own: `scripts/setup-worktree`, a `setup:worktree` package script, or
+   `FACTORY_SETUP="<cmd>"` installs deps, builds and reinstalls git hooks.
+6. With an `upstream` remote, run `gh repo set-default <owner/repo>` once; the scripts always pass `-R`
+   for `origin`.
