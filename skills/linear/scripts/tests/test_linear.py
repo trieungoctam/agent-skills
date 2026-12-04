@@ -17,9 +17,12 @@ TEAM = {"id": "t1", "key": "ENG", "name": "Engineering"}
 STATES = [{"id": "s1", "name": "Todo", "type": "unstarted", "position": 1},
           {"id": "s2", "name": "Ready", "type": "unstarted", "position": 2},
           {"id": "s3", "name": "In Progress", "type": "started", "position": 3}]
-LABELS = [{"id": "l1", "name": "agent/codex", "team": {"key": "ENG"}},
-          {"id": "l2", "name": "bug", "team": None},
-          {"id": "l3", "name": "Bug", "team": {"key": "ENG"}}]
+LABELS = [{"id": "g1", "name": "agent", "isGroup": True, "parent": None, "team": {"key": "ENG"}},
+          {"id": "l1", "name": "codex", "isGroup": False, "parent": {"name": "agent"}, "team": {"key": "ENG"}},
+          {"id": "l4", "name": "codex", "isGroup": False, "parent": {"name": "tool"}, "team": {"key": "ENG"}},
+          {"id": "l5", "name": "claude", "isGroup": False, "parent": {"name": "agent"}, "team": {"key": "ENG"}},
+          {"id": "l2", "name": "bug", "isGroup": False, "parent": None, "team": None},
+          {"id": "l3", "name": "Bug", "isGroup": False, "parent": None, "team": {"key": "ENG"}}]
 
 
 def make_issue(key, prio, created, desc=""):
@@ -157,6 +160,23 @@ class LinearCLI(unittest.TestCase):
         upd = [c for c in self.fake.calls if c["op"] == "IssueUpdate"][0]["vars"]
         self.assertEqual(upd["id"], "id-ENG-2")
         self.assertEqual(upd["input"], {"stateId": "s3", "addedLabelIds": ["l1"]})
+
+    def test_group_label_by_path_and_by_unique_name(self):
+        r = self.run_cli("issue", "update", "ENG-2", "--add-label", "Agent/Codex", "--add-label", "claude")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        upd = [c for c in self.fake.calls if c["op"] == "IssueUpdate"][0]["vars"]
+        self.assertEqual(upd["input"]["addedLabelIds"], ["l1", "l5"])
+
+    def test_same_name_in_two_groups_asks_for_the_path(self):
+        r = self.run_cli("issue", "update", "ENG-2", "--add-label", "codex")
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("agent/codex", r.stderr)
+        self.assertIn("tool/codex", r.stderr)
+
+    def test_a_group_itself_cannot_be_applied(self):
+        r = self.run_cli("issue", "update", "ENG-2", "--add-label", "agent")
+        self.assertEqual(r.returncode, 3)
+        self.assertNotIn("IssueUpdate", self.ops())
 
     def test_ambiguous_label_is_refused(self):
         r = self.run_cli("issue", "update", "ENG-2", "--add-label", "bug")

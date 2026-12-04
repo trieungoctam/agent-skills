@@ -31,7 +31,7 @@ Full mapping and naming: `references/mapping.md`. In short:
 | Gate recommendation and decision | Project update (health) + the gate log in **Ticket** |
 | Monitor report D1/D3/D7/D14 | Project update: case 1 = on track, case 2 = at risk, case 3 or 4 = off track |
 | Build issue | Issue in the project with Acceptance, Validation and `Repo: owner/repo` |
-| Writer agent | Issue label `agent/<name>` |
+| Writer agent | Issue label `agent/<name>` (a label `<name>` in the group `agent` works too) |
 
 When Linear is connected, **Linear is the source**: write documents there so anyone can read and comment
 without git. A copy in the repo ticket folder is optional, for engineers who want evidence in git.

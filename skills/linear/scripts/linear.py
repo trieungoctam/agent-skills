@@ -25,7 +25,8 @@ Usage: linear.py [--json] <command> ...
   pick --team KEY [--state Ready] [--label L] [--repo OWNER/REPO]
                                                  the next issue to work on: highest priority, then oldest
 
---body-file - reads from stdin. Names (status, label, project) match case-insensitively and must be unique.
+--body-file - reads from stdin. Names (status, label, project) match case-insensitively and must be unique;
+a label inside a label group can be named `group/label`, e.g. agent/codex.
 There is no delete command on purpose.
 
 Exit code: 0 ok, 1 API error, 2 usage, 3 not found or ambiguous, 4 no or bad API key, 5 rate limited.
@@ -137,9 +138,9 @@ def labels(team_id: Optional[str]) -> List[dict]:
     if team_id:
         flt = "{or: [{team: {id: {eq: $team}}}, {team: {null: true}}]}"
         data = gql("Labels", "query Labels($team: ID) { issueLabels(first: 250, filter: " + flt + ") "
-                             "{ nodes { id name team { key } } } }", {"team": team_id})
+                             "{ nodes { id name isGroup parent { name } team { key } } } }", {"team": team_id})
     else:
-        data = gql("Labels", "query Labels { issueLabels(first: 250) { nodes { id name team { key } } } }")
+        data = gql("Labels", "query Labels { issueLabels(first: 250) { nodes { id name isGroup parent { name } team { key } } } }")
     return data["issueLabels"]["nodes"]
 
 
@@ -180,7 +181,8 @@ def cmd_states(a) -> Any:
 
 def cmd_labels(a) -> Any:
     tid = team(a.team)["id"] if a.team else None
-    return [{"name": l["name"], "team": (l.get("team") or {}).get("key")} for l in labels(tid)]
+    return [{"name": label_path(l), "team": (l.get("team") or {}).get("key")} for l in labels(tid)
+            if not l.get("isGroup")]
 
 
 def cmd_issue_get(a) -> Any:
@@ -210,11 +212,33 @@ def cmd_issue_list(a) -> Any:
              "priority": PRIORITY.get(i["priority"], i["priority"]), "url": i["url"]} for i in rows]
 
 
+def label_path(label: dict) -> str:
+    parent = (label.get("parent") or {}).get("name")
+    return f"{parent}/{label['name']}" if parent else label["name"]
+
+
+def find_label(have: List[dict], name: str) -> dict:
+    """A label by its name, or by `group/name` for a label inside a label group (Linear shows it that way)."""
+    usable = [l for l in have if not l.get("isGroup")]
+    if "/" in name:
+        exact = [l for l in usable if label_path(l).lower() == name.lower()]
+        if len(exact) == 1:
+            return exact[0]
+    by_name = [l for l in usable if l["name"].lower() == name.lower()]
+    if len(by_name) == 1:
+        return by_name[0]
+    if len(by_name) > 1:
+        raise LinearError(f"{len(by_name)} labels are named '{name}': use group/name, one of "
+                          f"{', '.join(sorted(label_path(l) for l in by_name))}", 3)
+    options = ", ".join(sorted({label_path(l) for l in usable})[:30]) or "none"
+    raise LinearError(f"no label named '{name}' (have: {options})", 3)
+
+
 def label_ids(names: List[str], team_id: str) -> List[str]:
     if not names:
         return []
     have = labels(team_id)
-    return [one(have, "label", n)["id"] for n in names]
+    return [find_label(have, n)["id"] for n in names]
 
 
 def cmd_issue_create(a) -> Any:
