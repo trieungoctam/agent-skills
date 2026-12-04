@@ -1,6 +1,6 @@
 # Documentation
 
-product-factory is a production line for growth bets: four agent skills that take a product question to a
+product-factory is a production line for growth bets: five agent skills that take a product question to a
 merged, measured change. Agents do the work at every step; **people decide at every gate**.
 
 ```mermaid
@@ -9,12 +9,14 @@ flowchart LR
     B["<b>build</b><br/>issue → reviewed PR<br/><sub>plan · merge by a person</sub>"]
     E["<b>experiment</b><br/>did it work?<br/><sub>stations 6–8 · G3 G4 G5</sub>"]
     H(["<b>handoff</b><br/>ask another agent"])
+    L(["<b>linear</b><br/>status, docs, decisions"])
     D -- "build issue" --> B
     B -- "merged behind a flag" --> E
     E -- "learning.md" --> D
     D -. critic .-> H
     B -. writer, reviewer .-> H
     E -. critic .-> H
+    L -.- D & B & E
 ```
 
 | Skill | Question it answers | You get | You decide |
@@ -23,9 +25,10 @@ flowchart LR
 | [**build**](build.md) | How do we ship it safely? | a draft PR, verified and reviewed by a different model | the plan (M/L issues) · the merge |
 | [**experiment**](experiment.md) | Did it work? | a pre-registered test, safety reports, a readout and the lesson | G3 launch · G4 each look · G5 the decision |
 | [**handoff**](handoff.md) | Who else should look? | an answer, review or edit from another installed agent | what to do with it |
+| [**linear**](linear.md) | Where does everyone follow along? | bets as Linear projects, stations as documents, gates as updates | everything, from Linear |
 
-Each skill works on its own. The three stages hand over through one file, `ticket.md`, in the ticket folder,
-so no skill needs another to be installed.
+Each skill works on its own. The three stages hand over through one `Ticket` document, in Linear or in the
+repo's ticket folder, so no skill needs another to be installed.
 
 ## Start here
 
@@ -42,6 +45,7 @@ so no skill needs another to be installed.
 | [Build](build.md) | issue states, foreman and worker, the four scripts, a factory-ready repo |
 | [Experiment](experiment.md) | stations 6–8, gates G3–G5, decision cases, the learning loop |
 | [Handoff and agent-run](handoff.md) | modes, agent choice, cross-model review, sandbox rules, configuration |
+| [Linear](linear.md) | what people see in Linear, how agents reach it, statuses that move by themselves |
 | [Statistics reference](statistics.md) | `expstats.py` and `discovery.py`, with real output |
 
 ## Quality

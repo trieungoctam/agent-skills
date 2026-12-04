@@ -1,129 +1,130 @@
-# product-factory
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img alt="product-factory: from a growth bet to a merged, measured change" src="docs/assets/banner-light.svg" width="100%">
+  </picture>
+</p>
 
-**A product builder factory for coding agents.** Frame a growth bet, test it with real statistics, build
-it with whichever coding agent you have installed, and review it with a different model. Agents do the
-work; you decide at every gate.
+<p align="center">
+  <a href="https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3776ab.svg">
+  <img alt="harnesses: 11" src="https://img.shields.io/badge/harnesses-11-10b981.svg">
+  <img alt="dependencies: none" src="https://img.shields.io/badge/dependencies-none-6366f1.svg">
+</p>
 
-[![ci](https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="docs/getting-started.md">Getting started</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/harnesses.md">Harnesses</a> ·
+  <a href="docs/evals.md">Evals</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
+**product-factory** is a production line for growth bets, built as agent skills. Agents find what is worth
+building, build it, and test whether it worked, using whichever coding agents you already have. People decide
+at every gate, and every number comes from a script anyone can re-run.
+
+```mermaid
+flowchart LR
+    D["<b>discover</b><br/>what is worth building?"] -- "build issue" --> B["<b>build</b><br/>issue → reviewed PR"]
+    B -- "merged behind a flag" --> E["<b>experiment</b><br/>did it work?"]
+    E -- "learning" --> D
+    H(["<b>handoff</b><br/>ask another agent"]) -.- B
+    L(["<b>linear</b><br/>status, docs, decisions"]) -.- D & B & E
 ```
-discover  ──build issue──▶  build  ──merged behind a flag──▶  experiment
-    ▲                                                            │
-    └──────────────────────── learning.md ───────────────────────┘
-          handoff: ask another agent, at any stage
-```
 
-| Skill | Question it answers | Needs |
+## Skills
+
+| Skill | Question it answers | You decide |
 |---|---|---|
-| [`discover`](skills/discover/SKILL.md) | **What is worth building?** Stations 1–5: objective, lever, segments, user needs, solution and one build issue. You decide at G1 and G2. | `python3` (3.9+) |
-| [`build`](skills/build/SKILL.md) | **How do we ship it safely?** Tracker issue → worker in its own worktree → verified draft PR → review by a different model. Agents never merge. | `git`, `gh`, `jq`, `python3`; any agent CLI |
-| [`experiment`](skills/experiment/SKILL.md) | **Did it work?** Stations 6–8: pre-registered A/B test, safety monitoring, readout and decision. You decide at G3, G4 and G5. | `python3` (3.9+) |
-| [`handoff`](skills/handoff/SKILL.md) | **Who else should look?** Hands one question, review or edit to any installed coding agent and brings the answer back. | `python3`, at least one agent CLI |
+| [**discover**](docs/discover.md) | **What is worth building?** Objective, the one metric to move, segments, user needs, a solution and one build issue. | G1 the lever · G2 the problem |
+| [**build**](docs/build.md) | **How do we ship it safely?** Issue → worker in its own worktree → verified draft PR → review by a different model. | the plan (M/L) · the merge |
+| [**experiment**](docs/experiment.md) | **Did it work?** A pre-registered A/B test, safety monitoring, readout and decision. | G3 launch · G4 each look · G5 ship or kill |
+| [**handoff**](docs/handoff.md) | **Who else should look?** One question, review or edit to any installed agent, with a different model for reviews. | what to do with the answer |
+| [**linear**](docs/linear.md) | **Where does everyone follow along?** Bets as Linear projects, stations as documents, gates as updates. | everything, from Linear |
 
-Each skill also works on its own. Everything is free: standard-library Python and shell, your own agent
-logins, no API keys and no services.
+Each skill works on its own. The stages hand over through one `Ticket` document, in Linear or in the repo.
 
 ## Install
 
-**Claude Code** (plugin):
+<table>
+<tr><td><b>Claude Code</b></td><td>
 
 ```
 /plugin install product-factory --marketplace trieungoctam/product-factory
 ```
 
-**Codex** (plugin, same manifest):
+</td></tr>
+<tr><td><b>Codex</b></td><td>
 
 ```bash
 codex plugin marketplace add trieungoctam/product-factory
 codex plugin add product-factory@product-factory
 ```
 
-**Every other harness, or without plugins**: clone once and let `install.sh` link the skills into the
-folder each installed harness reads. It only creates symlinks and never replaces a skill you already have.
+</td></tr>
+<tr><td><b>Everything else</b><br/><sub>Droid · pi · omp · Gemini · Cursor · OpenCode · Amp · Antigravity · Kimi</sub></td><td>
 
 ```bash
-git clone https://github.com/trieungoctam/product-factory.git
-cd product-factory
-./install.sh --dry-run     # see what it would do
-./install.sh               # every harness on your PATH
-./install.sh --only codex,droid
-./install.sh --project ~/code/my-app   # one project instead of your home
-./install.sh --uninstall
+git clone https://github.com/trieungoctam/product-factory.git && cd product-factory
+./install.sh --dry-run && ./install.sh
 ```
 
-| Harness | Skill folder `install.sh` uses | Checked on 2026-12-04 |
-|---|---|---|
-| Claude Code | `~/.claude/skills` (or the plugin) | ran the skill's script |
-| Codex | `~/.agents/skills` (or the plugin) | plugin installs; ran the skill's script |
-| Factory Droid | `~/.factory/skills` | ran the skill's script |
-| oh-my-pi (omp) | `~/.agents/skills` | found and read the skill |
-| Antigravity (agy) | `~/.agents/skills` | found and read the skill; `edit` works |
-| pi | `~/.agents/skills` | folder from pi's source; live run blocked by login |
-| Gemini CLI | `~/.agents/skills` | folder from Gemini's source; live run blocked by login |
-| Kimi | first existing of `~/.config/agents/skills`, `~/.agents/skills`, `~/.kimi/skills`, `~/.claude/skills`, `~/.codex/skills` | folder rule from Kimi's source; live run blocked by config |
-| Cursor CLI | `~/.cursor/skills` | folder from the binary; live run blocked by login |
-| OpenCode | `~/.config/opencode/skills` | folder from the binary; live run blocked by account balance |
-| Amp | `~/.agents/skills` | folder from the binary; live run blocked by an outdated CLI |
+</td></tr>
+</table>
 
-"Ran the skill's script" means: in a fresh repo, the harness was asked to check a sample ratio mismatch
-with the skill and replied with the exact line `expstats.py` prints.
+`install.sh` links the skills into the folder each installed harness reads, never replaces a skill you already
+have, and `--uninstall` removes only its own links. Details: [Supported harnesses](docs/harnesses.md).
+Connect Linear in ten minutes without code: [Linear setup](skills/linear/references/setup.md).
 
 ## Try it
 
+Ask in plain language; the right skill loads by itself.
+
 ```text
-> Size an A/B test: baseline 4% conversion, detect a 5% relative lift, 6k eligible users a day.
-> Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?
-> Run the product factory on this ticket: activation dropped 8% after onboarding v3.
-> @codex review this diff
-> Ask a different model whether this migration is safe.
+Retention dropped last month. Which metric should we actually try to move?
+Size an A/B test: baseline 4% conversion, detect a 5% relative lift, 6k eligible users a day.
+Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?
+Run the factory on ENG-123
+@codex review this diff
+Post this D7 monitor report as an update on the checkout project.
 ```
 
-The statistics are a plain script you can run without any agent:
+The numbers come from scripts, not from the model:
 
-```bash
-python3 skills/experiment/scripts/expstats.py size --baseline 0.04 --mde-rel 0.05 --daily-eligible 6000
-skills/handoff/scripts/agent-run --list     # installed agents, modes, model family, health
+```console
+$ python3 skills/experiment/scripts/expstats.py srm --counts control=100083,variant=92443
+chi2 303.18, p 6.69e-68 → MISMATCH: do not read results; find the cause
 ```
 
-## Do the skills trigger when they should?
+## Built to be trusted
 
-Each skill has `evals/triggers.jsonl`: prompts that should trigger it (`direct`, `indirect`) and prompts
-that should not (`near_miss`, `control`). `tools/trigger_eval.py` runs them through `claude -p` in a
-throwaway repo that holds only these skills, and scores the first tool call.
-
-Results are being re-measured after the split into four skills; see [docs/evals.md](docs/evals.md).
-
-## Safety defaults
-
-- `agent-run` uses an agent for `read` only if it has a real read-only mode.
-- Agents that run shell commands with your full user rights (see `agent-run --list`) are refused for
-  `edit`/`work` until you opt in with `AGENT_RUN_ALLOW_UNSANDBOXED=<agent>`. Do that only on a machine or
-  container without production credentials.
-- Reviews come from a different model family than the writer (`--writer`).
-- Agents never merge. `factory-ship` opens draft PRs and refuses `.env` files and the default branch.
-
-See [SECURITY.md](SECURITY.md) for what counts as a security bug.
+| | |
+|---|---|
+| **People decide** | Five gates (G1–G5) and the merge belong to a person. Agents recommend with evidence, then stop. |
+| **Real statistics** | Sample size, MDE, sample-ratio checks, sequential monitoring, Holm correction, false positive risk; tested against published numbers. |
+| **Cross-model review** | The reviewer is always a different model family from the writer. |
+| **Safe by default** | Agents that run shell commands without a sandbox are refused until you opt in. Agents never merge, never push to the default branch, never delete in Linear. |
+| **Measured** | Each skill's routing is evaluated: it should load when asked for its job and stay quiet otherwise. [Results](docs/evals.md). |
+| **Free and light** | Standard-library Python and shell. No API keys beyond your own logins, no servers, no packages. |
 
 ## Checks
 
 ```bash
-python3 tools/check_skills.py                                        # structure, links, privacy
-python3 -m unittest discover -s skills/discover/scripts/tests        # discovery statistics
-python3 -m unittest discover -s skills/experiment/scripts/tests      # experiment statistics
-python3 -m unittest discover -s skills/handoff/scripts/tests         # agent-run, fake agents
-python3 -m unittest discover -s skills/build/scripts/tests           # ship/done, fake gh
-python3 -m unittest discover -s tests                                # install.sh, fake harnesses
-python3 tools/trigger_eval.py                                        # trigger evals (uses quota)
+python3 tools/check_skills.py                       # structure, links, privacy
+for t in skills/*/scripts/tests tests; do python3 -m unittest discover -s "$t"; done
+python3 tools/trigger_eval.py                       # routing evals (uses your Claude Code quota)
 ```
 
-CI runs everything except the trigger evals on Linux (Python 3.12, 3.13) and on macOS's own `python3`,
-plus shellcheck.
+CI runs everything except the routing evals on Linux (Python 3.12, 3.13) and macOS's own `python3`, plus
+shellcheck.
 
 ## Contributing
 
-Ideas, new agent adapters and new skills are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first;
-questions go to [Discussions](https://github.com/trieungoctam/product-factory/discussions).
+Ideas, agent adapters and new skills are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md). Questions go to
+[Discussions](https://github.com/trieungoctam/product-factory/discussions); security reports to
+[SECURITY.md](SECURITY.md).
 
 ## License
 

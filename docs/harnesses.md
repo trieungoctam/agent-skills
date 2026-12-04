@@ -25,9 +25,10 @@ its own links. `--project <dir>` installs into one repository instead of your ho
 
 ## How support was checked
 
-Skill folders come from each harness's own source code or binary. Live checks ran on 2026-12-04 in a fresh
-repository after `install.sh --project`: each harness was asked to check a sample ratio mismatch with the
-skill, and passed if it replied with the exact line the statistics script prints.
+Skill folders come from each harness's own source code or binary. Live checks ran on 2026-12-05, after the
+split into five skills, in a fresh repository after `install.sh --project`: each harness was asked to check a
+sample ratio mismatch with skill `experiment`, and passed if it replied with the exact line the statistics
+script prints. Harnesses whose read mode has no shell were asked a question only the skill's references answer.
 
 | Harness | Live result |
 |---|---|
