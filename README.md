@@ -34,12 +34,24 @@ done
 
 ```bash
 python3 -m unittest discover -s skills/product-factory/scripts/tests   # statistics
+python3 -m unittest discover -s skills/handoff/scripts/tests           # agent-run, fake agents
+python3 -m unittest discover -s skills/factory/scripts/tests           # ship/done, fake gh
 bash -n skills/factory/scripts/factory-*
 skills/handoff/scripts/agent-run --list      # installed agents, modes, health
 skills/handoff/scripts/agent-run --doctor    # live check with a tiny prompt (uses a little quota)
 ```
 
-Each skill has `evals/triggers.jsonl`: prompts that should and should not trigger it.
+CI runs all of these on Python 3.9 and 3.12, plus shellcheck. Each skill has `evals/triggers.jsonl`:
+prompts that should and should not trigger it.
+
+## Safety defaults
+
+- `agent-run` never uses an agent for `read` unless it has a real read-only mode.
+- Agents that run shell commands with your full user rights (see `agent-run --list`) are refused for
+  `edit`/`work` until you opt in with `AGENT_RUN_ALLOW_UNSANDBOXED=<agent>`. Do that only on a machine or
+  container without production credentials.
+- Reviews pick a different model family from the writer (`--writer`).
+- Agents never merge; `factory-ship` opens draft PRs and refuses `.env` files and the default branch.
 
 ## License
 

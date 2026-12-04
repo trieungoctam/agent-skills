@@ -13,13 +13,17 @@ Answer the developer in their language.
 ## How to call
 Always through `scripts/agent-run`; the prompt goes through stdin, never on the command line:
 
-    printf '%s' "$PROMPT" | <skill-dir>/scripts/agent-run <agent|auto> <read|edit> <dir> [--effort E] [--model M] [--not a,b]
+    printf '%s' "$PROMPT" | <skill-dir>/scripts/agent-run <agent|auto> <read|edit> <dir> [--effort E] [--model M] [--not a,b] [--writer A[:M]]
 
 It prints the agent's final answer, then `AGENT:`, `LOG:` (and `THREAD:`/`QUOTA:` for Codex).
 - **Which agent.** The developer named one (`@gemini`) → use it. Otherwise `auto`, which picks the first
   installed and healthy agent in priority order: droid, claude, codex, pi, omp, then the rest
-  (override with `AGENT_RUN_ORDER`). For a second opinion, always add `--not <yourself>` (for example
-  `--not claude` when you are Claude Code) so the answer comes from a different agent.
+  (override with `AGENT_RUN_ORDER`). For a second opinion, add `--writer <yourself>[:<model>]` (for example
+  `--writer claude` when you are Claude Code): it skips you **and every agent on the same model family**,
+  so the answer comes from a different model. `FAMILY:` in the output says which family answered; if it
+  says cross-model is not guaranteed, tell the developer.
+- **Safety.** `edit` with agents that run shell without a sandbox (see `--list`) is refused unless the
+  developer agrees and you pass `--allow-unsandboxed`. Never pass it on your own.
 - **What is available.** `agent-run --list` shows installed agents, their modes and health.
   `agent-run --doctor` checks each one live with a tiny prompt; run it when an agent fails or after
   installing a new one. Unhealthy agents are skipped by `auto`; failed runs fall back to the next agent.

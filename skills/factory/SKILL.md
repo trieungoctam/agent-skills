@@ -46,9 +46,13 @@ Below, `$F` is this skill's `scripts/` directory.
 Any coding-agent CLI on the machine can write or review. `$F/agent-run --list` shows installed agents,
 their safe modes and health; `$F/agent-run --doctor` checks them live. Choose per issue:
 - **Writer**: the agent the issue names (label or comment), else `auto` = first healthy agent with a
-  `work` mode, in `AGENT_RUN_ORDER`. The branch prefix is the writer's name.
-- **Reviewer**: always a different agent: `auto --not <writer>`, read-only. Prefer a different model
-  family (see `--list`); two CLIs on the same model are not a cross-model review.
+  `work` mode, in `AGENT_RUN_ORDER`. The branch prefix is the writer's name. By default only agents that
+  run shell inside a sandbox or guard (codex: OS sandbox; claude: auto-mode classifier) can be writers.
+  Agents that run shell with full user rights (droid, pi, omp, gemini, … see `--list`) need
+  `AGENT_RUN_ALLOW_UNSANDBOXED=<agent>`, set by the human for that machine; use them only on a machine or
+  container without production credentials.
+- **Reviewer**: always a different model: `auto read --writer <writer>[:<model>]`, read-only. It skips
+  every agent on the writer's model family (two CLIs on the same model are not a cross-model review).
 - Parallel issues may use different writers to spread quota.
 `FACTORY_AGENTS` (default: every agent `agent-run` knows) lists the branch prefixes the scripts treat as
 agent work. New agents go in `~/.config/agent-run/agents.json`.
@@ -80,7 +84,7 @@ agent work. New agents go in `~/.config/agent-run/agents.json`.
    ```
    Repo hooks (tests, commitlint) run at commit; red goes back to the worker.
 5. **Cross-review** (move to Review). A different agent reviews, read-only:
-   `$F/agent-run auto read <wt> --effort high --not <writer> < review.md`, prompt from
+   `$F/agent-run auto read <wt> --effort high --writer <writer> < review.md`, prompt from
    `templates/review-prompt.md`. The reviewer gets the issue and the diff, never the writer's self-assessment.
    `BLOCK` → back to the worker (max 2 rounds). `PASS` → step 6.
 6. **Hand to the human.** Wait for CI (`gh pr checks <n> --watch`). Red because of the PR: back to the
