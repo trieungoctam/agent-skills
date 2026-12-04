@@ -1,0 +1,10 @@
+{"prompt": "Run the factory on ENG-123", "class": "direct", "expect": "factory"}
+{"prompt": "Plan and dispatch issue #42 to a codex worker", "class": "direct", "expect": "factory"}
+{"prompt": "You are a factory worker. Implement the issue below in this worktree.", "class": "direct", "expect": "factory"}
+{"prompt": "Take over ENG-88, the worker got stuck, and get it to a draft PR", "class": "indirect", "expect": "factory"}
+{"prompt": "Two agent PRs are green, which one can I merge first without breaking main?", "class": "indirect", "expect": "factory"}
+{"prompt": "Have an agent fix the flaky login test from the tracker and open a PR for me to review", "class": "indirect", "expect": "factory"}
+{"prompt": "Ask codex what it thinks about this function", "class": "near_miss", "expect": "codex"}
+{"prompt": "Merge PR 17 for me", "class": "near_miss", "expect": "none"}
+{"prompt": "Should we A/B test the new checkout before building it?", "class": "near_miss", "expect": "product-factory"}
+{"prompt": "Rename this variable across the file", "class": "control", "expect": "none"}

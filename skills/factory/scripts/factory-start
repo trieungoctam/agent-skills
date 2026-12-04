@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# factory-start <repo-dir> <ISSUE-KEY> <agent> <slug>
+# Fetch, create worktree <main>.wt/<key> on branch <agent>/<key>-<slug> from origin/<default>,
+# then run the repo's worktree setup: $FACTORY_SETUP if set, else scripts/setup-worktree if
+# executable, else the package.json script `setup:worktree` (pnpm/yarn/npm by lockfile).
+# Prints WORKTREE= and BRANCH=.
+set -euo pipefail
+. "$(dirname "$0")/factory-lib.sh"
+[ $# -eq 4 ] || die "usage: factory-start <repo-dir> <ISSUE-KEY> <agent> <slug>"
+main=$(main_checkout "$1"); key=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-\n' '-'); agent=$3; slug=$4
+[[ $agent =~ ^($FACTORY_AGENTS)$ ]] || die "agent must be one of: $FACTORY_AGENTS (set FACTORY_AGENTS to change)"
+[[ $slug =~ ^[a-z0-9-]+$ ]] || die "slug may only contain a-z, 0-9 and '-'"
+repo=$(origin_repo "$main"); default=$(default_branch "$repo") || die "cannot read the default branch of $repo"
+wt="$main.wt/$key"; branch="$agent/$key-$slug"
+[ ! -e "$wt" ] || die "$wt already exists (issue in progress? reuse that worktree)"
+
+git -C "$main" fetch -q origin
+git -C "$main" worktree add -q -b "$branch" "$wt" "origin/$default"
+# A sandboxed worker may not reach pnpm's global store, so pnpm falls back to ./.pnpm-store.
+# Keep it out of git status and commits (repo-local exclude, not committed).
+exclude="$(cd "$main" && cd "$(git rev-parse --git-common-dir)" && pwd -P)/info/exclude"
+mkdir -p "$(dirname "$exclude")"; grep -qxF '.pnpm-store/' "$exclude" 2>/dev/null || echo '.pnpm-store/' >>"$exclude"
+cd "$wt"
+log="${TMPDIR:-/tmp}/factory-setup-$key-$(date +%Y%m%d-%H%M%S).log"
+if [ -n "${FACTORY_SETUP:-}" ]; then setup=$FACTORY_SETUP
+elif [ -x scripts/setup-worktree ]; then setup=scripts/setup-worktree
+elif [ -f package.json ] && jq -e '.scripts["setup:worktree"]' package.json >/dev/null 2>&1; then
+  if [ -f pnpm-lock.yaml ]; then setup="pnpm run setup:worktree"
+  elif [ -f yarn.lock ]; then setup="yarn setup:worktree"
+  else setup="npm run setup:worktree"; fi
+else setup=""; fi
+if [ -n "$setup" ]; then
+  echo "setup: $setup (log: $log)"
+  sh -c "$setup" >"$log" 2>&1 || { tail -20 "$log"; die "setup failed; the worktree is still at $wt"; }
+else
+  echo "setup: none found (set FACTORY_SETUP or add a setup:worktree script)"
+fi
+echo "WORKTREE=$wt"
+echo "BRANCH=$branch"

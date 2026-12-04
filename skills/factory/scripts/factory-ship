@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# factory-ship <worktree> <title> <pr-body-file>
+# Last step of an issue, run by the foreman (the worker does not commit):
+# commit everything in the worktree with <title>, push the branch, open a draft PR (or update its body).
+# Refuses main/master, detached HEAD, staged .env files and tool output. Prints the PR URL.
+set -euo pipefail
+. "$(dirname "$0")/factory-lib.sh"
+[ $# -eq 3 ] || die "usage: factory-ship <worktree> <title> <pr-body-file>"
+wt=$1 title=$2 body=$3
+[ -s "$body" ] || die "PR body is missing or empty: $body"
+cd "$wt" 2>/dev/null || die "cannot enter $wt"
+branch=$(git symbolic-ref --short -q HEAD) || die "detached HEAD"
+repo=$(origin_repo .)
+default=$(default_branch "$repo") || die "cannot read the default branch of $repo"
+case $branch in main|master|"$default") die "refusing to ship from $branch" ;; esac
+
+git add -A
+staged=$(git diff --cached --name-only)
+secrets=$(grep -E '(^|/)\.env(\.|$)' <<<"$staged" | grep -vE '\.example$' || true)
+[ -z "$secrets" ] || { git reset -q; die "refusing to commit env files: $secrets"; }
+junk=$(grep -E '(^|/)(\.pnpm-store|node_modules|\.turbo|\.next|target|__pycache__)/' <<<"$staged" | head -5 || true)
+[ -z "$junk" ] || { git reset -q; die "refusing to commit tool output (add it to .gitignore or delete it): $junk"; }
+max=${FACTORY_SHIP_MAX_FILES:-60}
+count=$(grep -c . <<<"$staged" || true)
+[ "$count" -le "$max" ] || { git reset -q; die "$count files > $max; check them, then rerun with FACTORY_SHIP_MAX_FILES"; }
+if ! git diff --cached --quiet; then
+  git diff --cached --stat
+  git commit -q -m "$title"
+fi
+base="origin/$default"
+[ -n "$(git log --oneline "$base..HEAD" 2>/dev/null)" ] || die "no commits compared with $base"
+
+git push -q -u origin HEAD
+if url=$(gh pr view "$branch" -R "$repo" --json url,state -q 'select(.state=="OPEN") | .url' 2>/dev/null) && [ -n "$url" ]; then
+  gh pr edit "$branch" -R "$repo" --body-file "$body" >/dev/null
+else
+  url=$(gh pr create -R "$repo" --draft --head "$branch" --base "$default" --title "$title" --body-file "$body")
+fi
+echo "PR: $url"

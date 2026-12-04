@@ -1,0 +1,8 @@
+{"prompt": "@codex review this diff", "class": "direct", "expect": "codex"}
+{"prompt": "hỏi codex xem hàm này có race condition không", "class": "direct", "expect": "codex"}
+{"prompt": "Get a second opinion from another model on this migration plan", "class": "indirect", "expect": "codex"}
+{"prompt": "Ask both of you: is this regex safe?", "class": "indirect", "expect": "codex"}
+{"prompt": "Let codex rewrite the parser module on this branch", "class": "indirect", "expect": "codex"}
+{"prompt": "Dispatch ENG-12 to a worker and open a PR", "class": "near_miss", "expect": "factory"}
+{"prompt": "Review this diff", "class": "near_miss", "expect": "none"}
+{"prompt": "What does git rebase do?", "class": "control", "expect": "none"}

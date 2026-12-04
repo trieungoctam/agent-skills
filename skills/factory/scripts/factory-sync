@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# factory-sync <repo-dir>
+# Merge gate for repos without "require branches to be up to date". Two PRs can each be green
+# and still break the default branch together. So:
+#   1. report default-branch health: the latest run of every workflow on it;
+#   2. update every open agent PR that is behind the default branch
+#      (gh pr update-branch = merge commit, no force push), so its CI reruns on the real base;
+#   3. print each PR's check summary. Merge only PRs that are up to date and green, one at a time,
+#      and run factory-sync again after each merge.
+# Exit 1 when the default branch is red (callers stop dispatching new work).
+set -uo pipefail
+. "$(dirname "$0")/factory-lib.sh"
+[ $# -eq 1 ] || die "usage: factory-sync <repo-dir>"
+main=$(main_checkout "$1"); repo=$(origin_repo "$main"); default=$(default_branch "$repo") || die "gh failed"
+
+# Latest completed run per workflow (group_by is stable, so after newest-first the head is the latest).
+red=$(gh run list -R "$repo" --branch "$default" --limit 40 --json workflowName,status,conclusion,createdAt,headSha,url |
+  jq -r 'map(select(.status == "completed" and (.conclusion | IN("cancelled","skipped") | not)))
+         | sort_by(.createdAt) | reverse | group_by(.workflowName) | map(.[0])
+         | map(select(.conclusion != "success")) | .[] | "\(.workflowName) @\(.headSha[0:8]): \(.conclusion) \(.url)"')
+if [ -n "$red" ]; then echo "$default is RED:"; sed 's/^/  /' <<<"$red"; else echo "$default is green (latest run of each workflow)"; fi
+
+prs=$(gh pr list -R "$repo" --state open --limit 50 --json number,headRefName,headRefOid,isDraft,title |
+  jq -c --arg re "^($FACTORY_AGENTS)/" '.[] | select(.headRefName | test($re))')
+[ -n "$prs" ] || { echo "no open agent PRs"; [ -z "$red" ]; exit; }
+echo
+echo "| PR | behind $default | action | checks |"
+echo "|---|---|---|---|"
+while read -r pr; do
+  n=$(jq -r .number <<<"$pr"); head=$(jq -r .headRefOid <<<"$pr")
+  behind=$(gh api "repos/$repo/compare/$default...$head" --jq .behind_by 2>/dev/null || echo "?")
+  action="-"
+  if [ "$behind" != "?" ] && [ "$behind" -gt 0 ]; then
+    if gh pr update-branch "$n" -R "$repo" >/dev/null 2>&1; then action="update-branch (CI reruns)"
+    else action="CONFLICT: fix by hand or send back to the worker"; fi
+  fi
+  checks=$(gh pr checks "$n" -R "$repo" --json state 2>/dev/null |
+    jq -r 'group_by(.state) | map("\(.[0].state | ascii_downcase) \(length)") | join(", ")')
+  echo "| #$n$(jq -r 'if .isDraft then " (draft)" else "" end' <<<"$pr") | $behind | $action | ${checks:-?} |"
+done <<<"$prs"
+[ -z "$red" ]
