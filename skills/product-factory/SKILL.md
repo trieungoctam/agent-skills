@@ -60,8 +60,8 @@ G3, G4, G5 come from the Kaizen loop; G1 and G2 stop a weak bet before build cos
 ## Roles
 
 - **Foreman (this agent):** runs a station, uses the script, writes the files, recommends at gates.
-- **Critic (fresh context, read-only):** before G3 and G5, a fresh subagent, or a second model such as
-  `codex exec -s read-only`, gets only the station files and `references/stats.md`, and lists problems with file references.
+- **Critic (fresh context, read-only):** before G3 and G5, a fresh subagent, or another agent via
+  skill `handoff` (`agent-run auto read <dir> --not <you>`), gets only the station files and `references/stats.md`, and lists problems with file references.
   It does not see your reasoning. Fix or answer each finding before showing the gate.
 - **Builder:** station 5 build work becomes one software-factory issue (`templates/build-issue.md`);
   skill `factory` takes it from there. Feature flag and event tracking are part of its Acceptance.

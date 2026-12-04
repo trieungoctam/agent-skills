@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Software-factory playbook for tracker issues worked by coding agents - foreman (plan, start a worker in its own git worktree, check its work, ship a draft PR, cross-model review, hand the PR to the human) and worker (implement one issue and prove it; the foreman commits and opens the PR). Use when asked to run, plan, dispatch, review or take over an issue (ENG-123, #42) with agents, or when a prompt says you are a factory worker. Not for one-off questions to another model, and never for merging.
+description: Software-factory playbook for tracker issues worked by any installed coding agent (Codex, Claude Code, Gemini, Cursor, Droid, OpenCode and more) - foreman (plan, start a worker in its own git worktree, check its work, ship a draft PR, cross-model review, hand the PR to the human) and worker (implement one issue and prove it; the foreman commits and opens the PR). Use when asked to run, plan, dispatch, review or take over an issue (ENG-123, #42) with agents, or when a prompt says you are a factory worker. Not for one-off questions to another model, and never for merging.
 ---
 
 # Software factory
@@ -40,8 +40,18 @@ Below, `$F` is this skill's `scripts/` directory.
 | `factory-ship <wt> "<title>" <pr-body.md>` | commit all, block `.env` and tool output, push, open or update a draft PR |
 | `factory-sync <repo>` | default-branch health, update agent PRs that are behind, check summary; exit 1 when red |
 | `factory-done <wt>` | after merge/close: remove worktree and local branch (refuses if PR open or changes left) |
+| `agent-run <agent\|auto> <read\|edit\|work> <dir>` | run any installed agent CLI headless (from skill `handoff`) |
 
-Agent branch prefixes default to `codex|claude`; set `FACTORY_AGENTS="codex|claude|other"` to change.
+## Agents are dynamic
+Any coding-agent CLI on the machine can write or review. `$F/agent-run --list` shows installed agents,
+their safe modes and health; `$F/agent-run --doctor` checks them live. Choose per issue:
+- **Writer**: the agent the issue names (label or comment), else `auto` = first healthy agent with a
+  `work` mode, in `AGENT_RUN_ORDER`. The branch prefix is the writer's name.
+- **Reviewer**: always a different agent: `auto --not <writer>`, read-only. Prefer a different model
+  family (see `--list`); two CLIs on the same model are not a cross-model review.
+- Parallel issues may use different writers to spread quota.
+`FACTORY_AGENTS` (default: every agent `agent-run` knows) lists the branch prefixes the scripts treat as
+agent work. New agents go in `~/.config/agent-run/agents.json`.
 
 ## Foreman
 
@@ -52,15 +62,16 @@ Agent branch prefixes default to `codex|claude`; set `FACTORY_AGENTS="codex|clau
    Size S: move to Ready. Size M/L: keep in Todo and ask the human to approve the plan.
 3. **Dispatch (Ready).** Never work in the main checkout; the human may have work in progress there.
    ```bash
-   $F/factory-start <repo> ENG-123 codex <slug>     # prints WORKTREE= and BRANCH=
+   writer=$($F/agent-run --pick work)              # or the agent the issue asks for
+   $F/factory-start <repo> ENG-123 "$writer" <slug> # prints WORKTREE= and BRANCH=
    ```
    Move to In Progress. Write the prompt from `templates/worker-prompt.md` (issue, plan, Acceptance,
-   Validation, write scope) and run the worker headless, for example:
+   Validation, write scope) and run the worker headless, in the background:
    ```bash
-   codex exec -s workspace-write -C <wt> - < prompt.md > worker.log 2>&1
+   $F/agent-run <writer> work <wt> --effort medium < prompt.md
    ```
-   With skill `codex` installed, `<codex-skill>/scripts/codex-run work <wt> medium < prompt.md` does the same
-   and prints `THREAD`/`QUOTA`/`LOG`. Record the log path in the workpad. Run issues in parallel only when their write scopes do not overlap.
+   It prints the report, `AGENT:` and `LOG:`; record them in the workpad. `auto` falls back to the next
+   healthy agent only when a failed run left the worktree unchanged. Run issues in parallel only when their write scopes do not overlap.
 4. **Check the worker.** Do not trust its report: read `git -C <wt> status` and `git -C <wt> diff`, rerun
    every Validation command. Gaps go back to the worker (one round each). When it passes, write the PR body
    from `templates/pr.md` to a file outside the repo, then:
@@ -68,8 +79,8 @@ Agent branch prefixes default to `codex|claude`; set `FACTORY_AGENTS="codex|clau
    $F/factory-ship <wt> "<type>(<scope>): <summary> (ENG-123)" <pr-body.md>
    ```
    Repo hooks (tests, commitlint) run at commit; red goes back to the worker.
-5. **Cross-review** (move to Review). Writer Codex → Claude reviews (fresh subagent or `claude -p`,
-   read-only). Writer Claude → Codex reviews (`codex exec -s read-only -C <wt> - < review.md`), prompt from
+5. **Cross-review** (move to Review). A different agent reviews, read-only:
+   `$F/agent-run auto read <wt> --effort high --not <writer> < review.md`, prompt from
    `templates/review-prompt.md`. The reviewer gets the issue and the diff, never the writer's self-assessment.
    `BLOCK` → back to the worker (max 2 rounds). `PASS` → step 6.
 6. **Hand to the human.** Wait for CI (`gh pr checks <n> --watch`). Red because of the PR: back to the

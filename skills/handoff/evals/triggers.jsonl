@@ -1,0 +1,10 @@
+{"prompt": "@codex review this diff", "class": "direct", "expect": "handoff"}
+{"prompt": "@gemini what do you think of this schema?", "class": "direct", "expect": "handoff"}
+{"prompt": "hỏi codex xem hàm này có race condition không", "class": "direct", "expect": "handoff"}
+{"prompt": "Get a second opinion from another model on this migration plan", "class": "indirect", "expect": "handoff"}
+{"prompt": "Ask both of you: is this regex safe?", "class": "indirect", "expect": "handoff"}
+{"prompt": "Let another agent rewrite the parser module on this branch", "class": "indirect", "expect": "handoff"}
+{"prompt": "Ask every agent you have whether this lock-free queue is correct", "class": "indirect", "expect": "handoff"}
+{"prompt": "Dispatch ENG-12 to a worker and open a PR", "class": "near_miss", "expect": "factory"}
+{"prompt": "Review this diff", "class": "near_miss", "expect": "none"}
+{"prompt": "What does git rebase do?", "class": "control", "expect": "none"}
