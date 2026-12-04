@@ -1,0 +1,45 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.12"}
+          - {os: ubuntu-latest, python: "3.13"}
+          # macOS's own python3 (3.9) is what most users run the scripts with.
+          - {os: macos-latest, python: system}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: matrix.python != 'system'
+        with:
+          python-version: ${{ matrix.python }}
+      - name: pick interpreter
+        run: |
+          if [ "${{ matrix.python }}" = system ]; then echo "PY=/usr/bin/python3" >> "$GITHUB_ENV"; else echo "PY=python" >> "$GITHUB_ENV"; fi
+      - run: $PY --version
+      - name: product-factory statistics
+        run: $PY -m unittest discover -s skills/product-factory/scripts/tests -v
+      - name: agent-run with fake agents
+        run: $PY -m unittest discover -s skills/handoff/scripts/tests -v
+      - name: factory-ship and factory-done end to end (local origin, fake gh)
+        run: $PY -m unittest discover -s skills/factory/scripts/tests -v
+      - name: agent-run CLI smoke
+        run: $PY skills/handoff/scripts/agent-run --list
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash syntax
+        run: for f in skills/factory/scripts/factory-*; do bash -n "$f"; done
+      - name: shellcheck
+        run: shellcheck -x -P SCRIPTDIR -e SC2001 skills/factory/scripts/factory-*

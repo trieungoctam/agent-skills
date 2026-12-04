@@ -1,0 +1,602 @@
+#!/usr/bin/env python3
+"""agent-run: run any installed coding-agent CLI once, non-interactively, in one of three modes.
+
+Usage:
+  agent-run <agent|auto> <read|edit|work> <dir> [options] < prompt
+  agent-run --list                       installed agents, modes, model family, sandbox, health
+  agent-run --pick <mode> [options]      print the agent `auto` would choose
+  agent-run --doctor [agent...]          try each installed agent with a tiny prompt; record health
+
+Options:
+  --effort low|medium|high|xhigh   reasoning effort where the CLI supports it (default medium)
+  --model M                        model for this run (also used to work out the model family)
+  --not a,b                        never use these agents
+  --writer AGENT[:MODEL]           pick a reviewer: skip the writer and its model family
+  --allow-unsandboxed              allow modes that run shell commands without an OS sandbox
+  --thread ID                      continue a Codex thread
+
+Modes:
+  read  inspect only: questions, review, second opinion (the CLI's own read-only mode or tool allowlist)
+  edit  edit files on a non-default branch; the caller reviews and commits
+  work  edit and run commands (tests, installs) in a linked git worktree: a factory worker
+
+Safety:
+  - `read` only uses agents with a real read-only mode.
+  - Modes that run shell commands without an OS sandbox (most `work` modes, see --list) are refused unless
+    --allow-unsandboxed or AGENT_RUN_ALLOW_UNSANDBOXED=1 (or a comma list of agents) is set.
+  - edit/work refuse main, master and the repo's default branch; work needs a linked worktree.
+  - The agent runs in its own process group; the whole group is stopped at exit or timeout.
+
+`auto` picks the first installed, healthy, allowed agent in AGENT_RUN_ORDER order. With --writer it skips the
+writer and every agent of the same model family; agents of unknown family are used only when no agent of a
+known different family is available (the output then says cross-model is not guaranteed).
+Health comes from --doctor and real runs: an agent that fails without answering is marked unhealthy for
+AGENT_RUN_HEALTH_TTL seconds (default 6h); `auto` moves on when the failed run left the directory unchanged.
+
+Prints the agent's final message, then AGENT:, FAMILY:, THREAD:/QUOTA: (codex), LOG: lines.
+Exit code: the agent's, or 2 usage/safety refusal, 3 no agent available, 4 not installed/logged in, 124 timeout.
+
+Add agents, or override fields of built-in ones (for example "family" or "unsandboxed"), in
+${XDG_CONFIG_HOME:-~/.config}/agent-run/agents.json, same schema as ADAPTERS:
+  {"myagent": {"bin": "myagent", "prompt": "arg", "family": "openai", "unsandboxed": ["work"],
+               "modes": {"read": ["--plan"], "work": ["--yolo"]}, "base": ["myagent"]},
+   "droid": {"family": "openai"}}
+Placeholders: {prompt} {prompt_file} {dir} {last} {model} {effort}. "prompt": stdin | arg | file.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+# Flags come from each CLI's --help (claude 2.1, codex 0.171, gemini 0.42, cursor-agent 2026.12,
+# droid 0.141, opencode 2.4, agy 1.5, kimi 1.18, amp 2026.03, pi, omp 19.4).
+# family: model family of the CLI's default model ("unknown" when it depends on the user's config).
+# unsandboxed: modes in which the agent runs shell commands with the user's full rights.
+ADAPTERS: Dict[str, dict] = {
+    "droid": {
+        "bin": "droid", "prompt": "file", "family": "anthropic",  # default model claude-opus-4-8
+        "base": ["droid", "exec", "--cwd", "{dir}", "-f", "{prompt_file}", "-r", "{effort}"],
+        "modes": {"read": [], "edit": ["--auto", "low"], "work": ["--auto", "medium"]},  # no flag = read-only
+        "model": ["-m", "{model}"], "unsandboxed": ["work"],
+    },
+    "claude": {
+        "bin": "claude", "prompt": "stdin", "cwd": True, "family": "anthropic",
+        "base": ["claude", "-p", "--output-format", "text"],
+        "modes": {"read": ["--permission-mode", "plan"], "edit": ["--permission-mode", "acceptEdits"],
+                  "work": ["--permission-mode", "auto"]},  # auto: a classifier screens every action
+        "model": ["--model", "{model}"], "unsandboxed": [],
+    },
+    "codex": {
+        "bin": "codex", "prompt": "stdin", "family": "openai",
+        "base": ["codex", "exec", "-C", "{dir}", "--skip-git-repo-check", "--json", "-o", "{last}",
+                 "-c", "model_reasoning_effort=\"{effort}\""],
+        "modes": {"read": ["-s", "read-only"], "edit": ["-s", "workspace-write"],
+                  "work": ["-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true"]},
+        "model": ["-m", "{model}"], "tail": ["-"], "login": ["codex", "login", "status"], "unsandboxed": [],
+    },
+    # pi and omp ask no approvals in print mode: the tool allowlist is the sandbox for read and edit.
+    "pi": {
+        "bin": "pi", "prompt": "arg", "cwd": True, "family": "unknown",
+        "base": ["pi", "-p", "--no-session", "--thinking", "{effort}"],
+        "modes": {"read": ["--no-tools", "--tools", "read,grep,find,ls"],
+                  "edit": ["--no-tools", "--tools", "read,grep,find,ls,edit,write"], "work": []},
+        "model": ["--model", "{model}"], "tail": ["{prompt}"], "unsandboxed": ["work"],
+    },
+    "omp": {
+        "bin": "omp", "prompt": "arg", "family": "unknown",
+        "base": ["omp", "-p", "--no-session", "--cwd", "{dir}", "--thinking", "{effort}"],
+        "modes": {"read": ["--no-tools", "--tools", "read,grep,glob,search"],
+                  "edit": ["--no-tools", "--tools", "read,grep,glob,search,edit,write", "--approval-mode", "yolo"],
+                  "work": ["--approval-mode", "yolo"]},
+        "model": ["--model", "{model}"], "tail": ["{prompt}"], "unsandboxed": ["work"],
+    },
+    "gemini": {
+        "bin": "gemini", "prompt": "stdin", "cwd": True, "family": "google",
+        "base": ["gemini", "--skip-trust", "-o", "text", "-p", "Do the task given above."],
+        "modes": {"read": ["--approval-mode", "plan"], "edit": ["--approval-mode", "auto_edit"],
+                  "work": ["--approval-mode", "yolo"]},
+        "model": ["-m", "{model}"], "unsandboxed": ["work"],
+    },
+    "cursor-agent": {
+        "bin": "cursor-agent", "prompt": "arg", "family": "unknown",
+        "base": ["cursor-agent", "-p", "--trust", "--workspace", "{dir}", "--output-format", "text"],
+        "modes": {"read": ["--mode", "ask"], "edit": ["--force"], "work": ["--force"]},
+        "model": ["--model", "{model}"], "tail": ["{prompt}"], "unsandboxed": ["edit", "work"],
+    },
+    "opencode": {
+        "bin": "opencode", "prompt": "arg", "cwd": True, "family": "unknown",
+        "base": ["opencode", "run", "--archived"],
+        "modes": {"read": ["--agent", "plan"], "edit": ["--auto"], "work": ["--auto"]},
+        "model": ["-m", "{model}"], "tail": ["{prompt}"], "unsandboxed": ["edit", "work"],
+    },
+    "agy": {
+        "bin": "agy", "prompt": "arg", "cwd": True, "family": "unknown",
+        "base": ["agy", "--effort", "{effort}"],
+        "modes": {"read": ["--mode", "plan"], "edit": ["--mode", "accept-edits"], "work": ["--mode", "auto"]},
+        "model": ["--model", "{model}"], "tail": ["-p", "{prompt}"], "unsandboxed": ["work"],
+    },
+    # No read-only mode in print/execute mode: edit and work only.
+    "kimi": {
+        "bin": "kimi", "prompt": "arg", "family": "moonshot",
+        "base": ["kimi", "--quiet", "-w", "{dir}"],
+        "modes": {"edit": [], "work": []},
+        "model": ["-m", "{model}"], "tail": ["-p", "{prompt}"], "unsandboxed": ["edit", "work"],
+    },
+    "amp": {
+        "bin": "amp", "prompt": "stdin", "cwd": True, "family": "unknown",
+        "base": ["amp", "-x"],
+        "modes": {"edit": ["--dangerously-allow-all"], "work": ["--dangerously-allow-all"]},
+        "unsandboxed": ["edit", "work"],
+    },
+}
+DEFAULT_ORDER = "droid,claude,codex,pi,omp,gemini,cursor-agent,opencode,agy,kimi,amp"
+EFFORTS = ("low", "medium", "high", "xhigh")
+MODES = ("read", "edit", "work")
+MAX_ARG_PROMPT = 100_000  # bytes; larger prompts must go to an agent that reads stdin or a file
+FAMILY_PATTERNS = [
+    ("anthropic", r"claude|opus|sonnet|haiku|fable"), ("openai", r"gpt|codex|\bo[134]\b|o[134]-"),
+    ("google", r"gemini|gemma"), ("moonshot", r"kimi"), ("zhipu", r"glm"), ("deepseek", r"deepseek"),
+    ("minimax", r"minimax"), ("alibaba", r"qwen"), ("xai", r"grok"), ("mistral", r"mistral|codestral|devstral"),
+]
+
+
+def env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def state_dir() -> Path:
+    return Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "agent-run"
+
+
+class Refusal(Exception):
+    """A usage or safety refusal with its exit code."""
+
+    def __init__(self, msg: str, code: int = 2):
+        super().__init__(msg)
+        self.code = code
+
+
+# ---------------------------------------------------------------- adapters and selection
+
+def load_adapters() -> Dict[str, dict]:
+    adapters = {k: dict(v) for k, v in ADAPTERS.items()}
+    cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "agent-run" / "agents.json"
+    if cfg.is_file():
+        try:
+            extra = json.loads(cfg.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise Refusal(f"{cfg}: {exc}")
+        for name, spec in extra.items():
+            if not isinstance(spec, dict):
+                raise Refusal(f"{cfg}: agent {name} must be an object")
+            if name in adapters:
+                adapters[name].update(spec)  # override fields of a built-in adapter
+            elif "modes" not in spec:
+                raise Refusal(f"{cfg}: new agent {name} needs a 'modes' object")
+            else:
+                spec.setdefault("bin", name)
+                spec.setdefault("family", "unknown")
+                spec.setdefault("unsandboxed", list(spec["modes"]))  # unknown agents: assume no sandbox
+                adapters[name] = spec
+    return adapters
+
+
+def installed(adapters: Dict[str, dict]) -> Dict[str, dict]:
+    return {n: a for n, a in adapters.items() if shutil.which(a.get("bin", n))}
+
+
+def order(adapters: Dict[str, dict]) -> List[str]:
+    wanted = [x.strip() for x in os.environ.get("AGENT_RUN_ORDER", DEFAULT_ORDER).split(",") if x.strip()]
+    return [n for n in wanted if n in adapters] + sorted(n for n in adapters if n not in wanted)
+
+
+def family_of(adapters: Dict[str, dict], agent: str, model: str = "") -> str:
+    if model:
+        low = model.lower()
+        for fam, pat in FAMILY_PATTERNS:
+            if re.search(pat, low):
+                return fam
+        return "unknown"
+    return adapters.get(agent, {}).get("family", "unknown")
+
+
+def unsandboxed_allowed(agent: str, cli_flag: bool) -> bool:
+    if cli_flag:
+        return True
+    val = os.environ.get("AGENT_RUN_ALLOW_UNSANDBOXED", "").strip()
+    return val in ("1", "true", "yes", "all") or agent in [x.strip() for x in val.split(",")]
+
+
+def is_unsandboxed(spec: dict, mode: str) -> bool:
+    return mode in spec.get("unsandboxed", [])
+
+
+# ---------------------------------------------------------------- health
+
+def health_file() -> Path:
+    return Path(os.environ.get("AGENT_RUN_HEALTH", state_dir() / "health.json"))
+
+
+def read_health() -> Dict[str, dict]:
+    try:
+        return json.loads(health_file().read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def short_error(text: str) -> str:
+    """First line that names an error, without terminal colour codes."""
+    lines = [ln.strip() for ln in re.sub(r"\x1b\[[0-9;?<=]*[A-Za-z]", "", text).splitlines() if ln.strip()]
+    for ln in lines:
+        if "error" in ln.lower() or "not " in ln.lower() or "fail" in ln.lower():
+            return ln[:300]
+    return (lines[0] if lines else "")[:300]
+
+
+def mark(agent: str, ok: bool, error: str = "") -> None:
+    data = read_health()
+    data[agent] = {"ok": ok, "checked": int(time.time()), "error": "" if ok else short_error(error)}
+    f = health_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(f.parent), prefix=".health-")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2)
+    os.replace(tmp, f)  # atomic, so parallel runs never leave half-written JSON
+
+
+def healthy(agent: str) -> bool:
+    h = read_health().get(agent)
+    return not h or h.get("ok") or time.time() - h.get("checked", 0) > env_int("AGENT_RUN_HEALTH_TTL", 6 * 3600)
+
+
+def candidates(adapters: Dict[str, dict], mode: str, exclude: List[str], writer: Optional[Tuple[str, str]],
+               allow_flag: bool) -> List[Tuple[str, str]]:
+    """Ordered (agent, note) pairs that `auto` may use."""
+    avail = installed(adapters)
+    pool = [n for n in order(adapters)
+            if n in avail and mode in avail[n]["modes"] and n not in exclude and healthy(n)
+            and (not is_unsandboxed(avail[n], mode) or unsandboxed_allowed(n, allow_flag))]
+    if not writer:
+        return [(n, "") for n in pool]
+    w_agent, w_family = writer
+    pool = [n for n in pool if n != w_agent]
+    known = [n for n in pool if family_of(adapters, n) not in ("unknown", w_family)]
+    unknown = [n for n in pool if family_of(adapters, n) == "unknown"]
+    if w_family == "unknown":
+        return [(n, "writer family unknown: cross-model not guaranteed") for n in known + unknown]
+    return [(n, "") for n in known] + [(n, "reviewer family unknown: cross-model not guaranteed") for n in unknown]
+
+
+# ---------------------------------------------------------------- git safety
+
+def git(d: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(d), *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def default_branch(d: Path) -> str:
+    ref = git(d, "symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD")
+    return ref.split("/", 1)[1] if "/" in ref else ""
+
+
+def check_dir(mode: str, d: Path) -> None:
+    if mode == "read":
+        return
+    if not git(d, "rev-parse", "--show-toplevel"):
+        raise Refusal(f"{mode}: {d} is not a git repo")
+    branch = git(d, "symbolic-ref", "--short", "-q", "HEAD")
+    protected = {"main", "master", default_branch(d)} - {""}
+    if not branch or branch in protected:
+        raise Refusal(f"{mode}: refusing {branch or 'detached HEAD'} (protected: {', '.join(sorted(protected))}); "
+                      "create a branch first")
+    if mode == "work":
+        gitdir = (d / git(d, "rev-parse", "--git-dir")).resolve()
+        common = (d / git(d, "rev-parse", "--git-common-dir")).resolve()
+        if gitdir == common:
+            raise Refusal("work: the directory must be a linked worktree (git worktree add), not the main checkout")
+
+
+def dir_state(d: Path, mode: str) -> str:
+    """Uncommitted changes plus HEAD: a fallback is only safe when a failed run changed neither."""
+    if mode == "read":
+        return ""
+    return git(d, "status", "--porcelain") + "\n" + git(d, "rev-parse", "HEAD")
+
+
+# ---------------------------------------------------------------- running
+
+def build(spec: dict, mode: str, values: Dict[str, str]) -> List[str]:
+    parts = list(spec.get("base", [])) + list(spec["modes"][mode])
+    if values.get("model") and spec.get("model"):
+        parts += spec["model"]
+    parts += spec.get("tail", [])
+    if spec.get("prompt") == "arg" and not any("{prompt}" in p for p in parts):
+        parts.append("{prompt}")
+    out = []
+    for p in parts:
+        for k, v in values.items():
+            p = p.replace("{" + k + "}", v)
+        out.append(p)
+    return out
+
+
+def stop_group(pgid: int) -> None:
+    """Stop every process the agent started (test runners, servers), not only the agent itself."""
+    for sig, wait in ((signal.SIGTERM, 5.0), (signal.SIGKILL, 0.0)):
+        try:
+            os.killpg(pgid, sig)
+        except (ProcessLookupError, PermissionError):
+            return
+        end = time.time() + wait
+        while time.time() < end:
+            try:
+                os.killpg(pgid, 0)
+            except (ProcessLookupError, PermissionError):
+                return
+            time.sleep(0.1)
+
+
+def run_process(cmd: List[str], stdin_data: str, cwd: Optional[str], timeout: int, log: Path) -> Tuple[int, str, str]:
+    """Run the agent in its own process group. Output goes to files, not pipes, so a background child that
+    keeps the output open cannot make us wait for the timeout after the agent itself has exited."""
+    out_path, err_path, in_path = log / "stdout.txt", log / "stderr.txt", log / "stdin.txt"
+    in_path.write_text(stdin_data, encoding="utf-8")
+    with open(in_path, "rb") as fin, open(out_path, "wb") as fout, open(err_path, "wb") as ferr:
+        proc = subprocess.Popen(cmd, stdin=fin, stdout=fout, stderr=ferr, cwd=cwd, start_new_session=True)
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            rc = 124
+        stop_group(proc.pid)  # on timeout: the agent; always: leftovers it forgot to stop
+        proc.wait()
+    in_path.unlink()
+    out = out_path.read_text(encoding="utf-8", errors="replace")
+    err = err_path.read_text(encoding="utf-8", errors="replace")
+    if rc == 124:
+        err += f"\ntimed out after {timeout}s"
+        err_path.write_text(err, encoding="utf-8")
+    return rc, out, err
+
+
+def prune_logs(root: Path) -> None:
+    days = env_int("AGENT_RUN_LOG_DAYS", 14)
+    cutoff = time.time() - days * 86400
+    if not root.is_dir():
+        return
+    for d in root.iterdir():
+        if d.is_dir() and re.match(r"^\d{8}-\d{6}-", d.name) and d.stat().st_mtime < cutoff:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def codex_extras(log: Path, thread: str) -> List[str]:
+    tid = thread
+    events = log / "stdout.txt"
+    if events.is_file():
+        for line in events.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("type") == "thread.started":
+                tid = ev.get("thread_id") or tid
+                break
+    quota = ""
+    if tid:
+        home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions"
+        for f in home.rglob(f"rollout-*-{tid}.jsonl"):
+            for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    p = json.loads(line).get("payload", {})
+                except json.JSONDecodeError:
+                    continue
+                if p.get("type") == "token_count" and p.get("rate_limits"):
+                    rl = p["rate_limits"]
+                    quota = ", ".join(f"{w['used_percent']}% of {w['window_minutes'] // 60}h window"
+                                      for w in (rl.get("primary"), rl.get("secondary")) if w)
+            break
+    return [f"THREAD: {tid or 'unknown'}", f"QUOTA: {quota or 'unavailable'}"]
+
+
+def run_once(adapters: Dict[str, dict], agent: str, mode: str, d: Path, prompt: str, effort: str,
+             model: str, thread: str, note: str = "") -> Tuple[int, bool, str, str]:
+    spec = adapters[agent]
+    if spec.get("prompt") == "arg" and len(prompt.encode()) > MAX_ARG_PROMPT:
+        raise Refusal(f"{agent} takes the prompt as an argument; {len(prompt.encode())} bytes is too long "
+                      f"(max {MAX_ARG_PROMPT}); shorten it or use an agent that reads stdin")
+    root = Path(os.environ.get("AGENT_RUN_LOGS", state_dir() / "runs"))
+    prune_logs(root)
+    log = root / f"{time.strftime('%Y%m%d-%H%M%S')}-{os.getpid()}-{agent}-{mode}-{d.name}"
+    log.mkdir(parents=True, exist_ok=True)
+    (log / "prompt.md").write_text(prompt, encoding="utf-8")
+    values = {"prompt": prompt, "prompt_file": str(log / "prompt.md"), "dir": str(d), "last": str(log / "last.md"),
+              "model": model, "effort": effort}
+    cmd = build(spec, mode, values)
+    if thread:  # codex: exec-level options before `resume`, output options after it
+        exec_opts = cmd[:-1]
+        exec_opts.remove("--json")
+        i = exec_opts.index("-o")
+        del exec_opts[i:i + 2]
+        cmd = exec_opts + ["resume", "--json", "-o", str(log / "last.md"), thread, "-"]
+    (log / "command.txt").write_text(" ".join("<prompt>" if c == prompt else c for c in cmd) + "\n", encoding="utf-8")
+
+    stdin_data = prompt if spec.get("prompt") == "stdin" else ""
+    rc, out, err = run_process(cmd, stdin_data, str(d) if spec.get("cwd") else None,
+                               env_int("AGENT_RUN_TIMEOUT", 1800), log)
+
+    last = log / "last.md"
+    has_last = last.is_file() and last.stat().st_size > 0
+    answer = last.read_text(encoding="utf-8") if has_last else ("" if spec.get("bin") == "codex" else out)
+    answered = bool(answer.strip()) and rc == 0
+    if answer.strip():
+        print(answer.rstrip())
+    else:
+        print(f"(no answer from {agent}; exit code {rc})")
+        print("\n".join((err or out).splitlines()[-20:]))
+    print()
+    print(f"AGENT: {agent} ({mode}{', model ' + model if model else ''})")
+    print(f"FAMILY: {family_of(adapters, agent, model)}" + (f" ({note})" if note else ""))
+    if spec.get("bin") == "codex":
+        print("\n".join(codex_extras(log, thread)))
+    print(f"LOG: {log}", flush=True)
+    return rc, answered, (err or out).strip(), answer
+
+
+def doctor(adapters: Dict[str, dict], only: List[str]) -> int:
+    """Tiny live check of each installed agent in its safest mode, inside a throwaway git repo."""
+    avail = installed(adapters)
+    names = [n for n in order(adapters) if n in avail and (not only or n in only)]
+    bad = 0
+    with tempfile.TemporaryDirectory(prefix="agent-run-doctor-") as tmp:
+        repo = Path(tmp) / "repo"
+        repo.mkdir()
+        for c in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "init"], ["switch", "-q", "-c", "doctor"]):
+            subprocess.run(["git", "-C", str(repo), "-c", "user.name=doctor", "-c", "user.email=doctor@invalid", *c],
+                           check=True, capture_output=True)
+        for n in names:
+            mode = next(m for m in MODES if m in adapters[n]["modes"])
+            print(f"## {n} ({mode})", flush=True)
+            rc, _, err, answer = run_once(adapters, n, mode, repo.resolve(),
+                                          "Reply with exactly the word pong and nothing else. Do not use tools.",
+                                          "low", "", "")
+            ok = rc == 0 and "pong" in answer.lower()
+            mark(n, ok, err or answer.strip() or f"exit {rc}")
+            bad += not ok
+            print(flush=True)
+    return 1 if bad else 0
+
+
+# ---------------------------------------------------------------- CLI
+
+def parse(argv: List[str]) -> Tuple[List[str], dict]:
+    args, opts = list(argv), {"allow": False}
+    if "--allow-unsandboxed" in args:
+        args.remove("--allow-unsandboxed")
+        opts["allow"] = True
+    for name in ("--not", "--effort", "--model", "--thread", "--writer"):
+        if name in args:
+            i = args.index(name)
+            if i + 1 >= len(args):
+                raise Refusal(f"{name} needs a value")
+            opts[name[2:]] = args[i + 1]
+            del args[i:i + 2]
+    return args, opts
+
+
+def main(argv: List[str]) -> int:
+    try:
+        return _main(argv)
+    except Refusal as exc:
+        print(f"agent-run: {exc}", file=sys.stderr)
+        return exc.code
+
+
+def _main(argv: List[str]) -> int:
+    adapters = load_adapters()
+    args, opts = parse(argv)
+    exclude = [x.strip() for x in opts.get("not", "").split(",") if x.strip()]
+    writer = None
+    if opts.get("writer"):
+        w_agent, _, w_model = opts["writer"].partition(":")
+        writer = (w_agent, family_of(adapters, w_agent, w_model))
+
+    if args[:1] == ["--list"]:
+        avail, health = installed(adapters), read_health()
+        ttl = env_int("AGENT_RUN_HEALTH_TTL", 6 * 3600)
+        print("| agent | installed | modes | family | runs shell without sandbox in | health |")
+        print("|---|---|---|---|---|---|")
+        for n in order(adapters):
+            a, h = adapters[n], health.get(n)
+            state = "unknown" if not h else "ok" if h.get("ok") else "failing: " + h.get("error", "")[:80]
+            if h and not h.get("ok") and time.time() - h.get("checked", 0) > ttl:
+                state += " (stale, will retry)"
+            print(f"| {n} | {'yes' if n in avail else 'no'} | {', '.join(a['modes'])} | {a.get('family', 'unknown')} | "
+                  f"{', '.join(a.get('unsandboxed', [])) or '-'} | {state} |")
+        return 0
+    if args[:1] == ["--doctor"]:
+        return doctor(adapters, args[1:])
+    if args[:1] == ["--pick"]:
+        if len(args) != 2 or args[1] not in MODES:
+            raise Refusal("usage: agent-run --pick <read|edit|work> [options]")
+        c = candidates(adapters, args[1], exclude, writer, opts["allow"])
+        if not c:
+            raise Refusal(f"no installed, healthy, allowed agent supports {args[1]}; see agent-run --list", 3)
+        print(c[0][0])
+        return 0
+
+    effort, model, thread = opts.get("effort", "medium"), opts.get("model", ""), opts.get("thread", "")
+    if len(args) != 3:
+        raise Refusal("usage: agent-run <agent|auto> <read|edit|work> <dir> [options] < prompt  "
+                      "(or --list, --pick, --doctor)")
+    agent, mode, dir_arg = args
+    if mode not in MODES:
+        raise Refusal("mode must be read, edit or work")
+    if effort not in EFFORTS:
+        raise Refusal(f"effort must be one of {'|'.join(EFFORTS)}")
+    d = Path(dir_arg).expanduser()
+    if not d.is_dir():
+        raise Refusal(f"cannot enter {dir_arg}")
+    d = d.resolve()
+
+    auto_mode = agent == "auto"
+    note = ""
+    if auto_mode:
+        c = candidates(adapters, mode, exclude, writer, opts["allow"])
+        if not c:
+            raise Refusal(f"no installed, healthy, allowed agent supports {mode}; see agent-run --list "
+                          "(unsandboxed modes need --allow-unsandboxed)", 3)
+        agent, note = c[0]
+    else:
+        if agent in exclude:
+            raise Refusal(f"{agent} is excluded by --not")
+        if writer and agent == writer[0]:
+            raise Refusal(f"{agent} is the writer; a reviewer must be a different agent")
+    spec = adapters.get(agent)
+    if spec is None:
+        raise Refusal(f"unknown agent {agent}; known: {', '.join(order(adapters))}; add others in agents.json")
+    if not shutil.which(spec.get("bin", agent)):
+        raise Refusal(f"{agent} is not installed", 4)
+    if mode not in spec["modes"]:
+        raise Refusal(f"{agent} has no safe {mode} mode (supports: {', '.join(spec['modes'])})")
+    if is_unsandboxed(spec, mode) and not unsandboxed_allowed(agent, opts["allow"]):
+        raise Refusal(f"{agent} {mode} runs shell commands without a sandbox; pass --allow-unsandboxed "
+                      f"(or AGENT_RUN_ALLOW_UNSANDBOXED={agent}) only in a disposable worktree")
+    if writer and not auto_mode and family_of(adapters, agent, model) == writer[1] != "unknown":
+        note = f"same model family as the writer ({writer[1]}): not a cross-model review"
+    if thread and spec.get("bin") != "codex":
+        raise Refusal("--thread is only supported for codex")
+    check_dir(mode, d)
+    if spec.get("login") and subprocess.run(spec["login"], capture_output=True).returncode != 0:
+        raise Refusal(f"{agent} is not logged in; log in from a terminal first", 4)
+
+    prompt = sys.stdin.read()
+    if not prompt.strip():
+        raise Refusal("empty prompt (pass it on stdin)")
+    tried: List[str] = []
+    while True:
+        before = dir_state(d, mode)
+        rc, answered, err, _ = run_once(adapters, agent, mode, d, prompt, effort, model, thread, note)
+        mark(agent, answered, err)
+        tried.append(agent)
+        if answered or not auto_mode or dir_state(d, mode) != before:
+            return rc if rc else (0 if answered else 1)
+        rest = candidates(adapters, mode, exclude + tried, writer, opts["allow"])
+        if not rest:
+            return rc or 1
+        print(f"agent-run: {agent} failed without answering; falling back to {rest[0][0]}", file=sys.stderr)
+        agent, note = rest[0]
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

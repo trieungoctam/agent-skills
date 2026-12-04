@@ -1,6 +1,6 @@
 ## Agent Workpad
 
-`<host>:<worktree>@<short-sha>` · writer: <codex|claude> · round: <n>
+`<host>:<worktree>@<short-sha>` · writer: <agent> · reviewer: <agent> · round: <n>
 
 ### Plan
 - [ ] 1. <step>
