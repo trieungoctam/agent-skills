@@ -18,7 +18,7 @@ jobs:
           # macOS's own python3 (3.9) is what most users run the scripts with.
           - {os: macos-latest, python: system}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         if: matrix.python != 'system'
         with:
@@ -44,7 +44,7 @@ jobs:
   shell:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: skill lint (structure, links, privacy)
         run: python3 tools/check_skills.py
       - name: bash syntax
