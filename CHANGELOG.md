@@ -8,10 +8,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [0.1.0]
 
 ### Added
-- `product-factory`: 8-station growth loop with human gates G1–G5 and `expstats.py` (sample size, MDE,
-  SRM, sequential monitoring, readout with Holm correction, false positive risk, opportunity scores).
-- `factory`: software factory for tracker issues: worktree per issue, draft PR, cross-model review;
-  agents never merge.
+- Four skills on one production line: `discover` (stations 1–5, gates G1–G2, `discovery.py` for segment
+  scans and opportunity scores), `build` (software factory: worktree per issue, draft PR, cross-model review;
+  agents never merge) and `experiment` (stations 6–8, gates G3–G5, `expstats.py` for sample size, MDE, SRM,
+  sequential monitoring, readout with Holm correction and false positive risk).
 - `handoff`: `agent-run` hands work to any installed coding agent (Droid, Claude Code, Codex, pi, omp,
   Gemini, Cursor, OpenCode, Antigravity, Kimi, Amp, or one added in config), with health checks,
   fallback, a sandbox gate for agents that run shell unsandboxed, and reviewer choice by model family.

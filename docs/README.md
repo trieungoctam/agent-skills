@@ -1,38 +1,53 @@
 # Documentation
 
-product-factory is three agent skills that chain from a product question to a merged, measured change.
-Each one also works on its own.
+product-factory is a production line for growth bets: four agent skills that take a product question to a
+merged, measured change. Agents do the work at every step; **people decide at every gate**.
 
 ```mermaid
 flowchart LR
-    PF["<b>product-factory</b><br/>why · what · test · decide"]
-    F["<b>factory</b><br/>issue → draft PR"]
-    H["<b>handoff</b><br/>any other agent"]
-    PF -- "build issue" --> F
-    F -- "writer and reviewer" --> H
-    PF -- "critic" --> H
+    D["<b>discover</b><br/>what is worth building?<br/><sub>stations 1–5 · G1 G2</sub>"]
+    B["<b>build</b><br/>issue → reviewed PR<br/><sub>plan · merge by a person</sub>"]
+    E["<b>experiment</b><br/>did it work?<br/><sub>stations 6–8 · G3 G4 G5</sub>"]
+    H(["<b>handoff</b><br/>ask another agent"])
+    D -- "build issue" --> B
+    B -- "merged behind a flag" --> E
+    E -- "learning.md" --> D
+    D -. critic .-> H
+    B -. writer, reviewer .-> H
+    E -. critic .-> H
 ```
+
+| Skill | Question it answers | You get | You decide |
+|---|---|---|---|
+| [**discover**](discover.md) | What is worth building? | objective, lever, segments, user needs, a solution and one build issue | G1 the lever · G2 the problem |
+| [**build**](build.md) | How do we ship it safely? | a draft PR, verified and reviewed by a different model | the plan (M/L issues) · the merge |
+| [**experiment**](experiment.md) | Did it work? | a pre-registered test, safety reports, a readout and the lesson | G3 launch · G4 each look · G5 the decision |
+| [**handoff**](handoff.md) | Who else should look? | an answer, review or edit from another installed agent | what to do with it |
+
+Each skill works on its own. The three stages hand over through one file, `ticket.md`, in the ticket folder,
+so no skill needs another to be installed.
 
 ## Start here
 
 | Page | Read it when you want to |
 |---|---|
 | [Getting started](getting-started.md) | install the pack and run a first task in five minutes |
-| [Supported harnesses](harnesses.md) | know which agent CLIs work, how that was checked, and how to fix a failing one |
+| [Supported harnesses](harnesses.md) | know which agent CLIs work and how that was checked |
 
 ## Guides
 
 | Page | What it covers |
 |---|---|
-| [Product factory](product-factory.md) | the 8 stations, the 5 human gates, the ticket folder and the learning loop |
-| [Experiment statistics](statistics.md) | `expstats.py`: sample size, MDE, SRM, monitoring, readout, segments, opportunity scores |
-| [Software factory](factory.md) | issue states, foreman and worker, the four scripts, what makes a repo factory-ready |
-| [Handoff and agent-run](handoff.md) | modes, agent selection, cross-model review, sandbox rules, configuration, exit codes |
+| [Discover](discover.md) | stations 1–5, gates G1 and G2, the ticket folder |
+| [Build](build.md) | issue states, foreman and worker, the four scripts, a factory-ready repo |
+| [Experiment](experiment.md) | stations 6–8, gates G3–G5, decision cases, the learning loop |
+| [Handoff and agent-run](handoff.md) | modes, agent choice, cross-model review, sandbox rules, configuration |
+| [Statistics reference](statistics.md) | `expstats.py` and `discovery.py`, with real output |
 
 ## Quality
 
 | Page | What it covers |
 |---|---|
-| [Routing evals](evals.md) | how we measure that each skill loads when it should and only then, and the latest results |
-| [Contributing](../CONTRIBUTING.md) | ground rules, checks to run, how to add a skill or an agent |
+| [Routing evals](evals.md) | how we check that each skill loads when it should and only then |
+| [Contributing](../CONTRIBUTING.md) | ground rules, checks to run, adding a skill or an agent |
 | [Security](../SECURITY.md) | what counts as a security bug and how to report it privately |

@@ -49,6 +49,8 @@ the links it made. Where each harness reads skills from is in [Supported harness
 skills/handoff/scripts/agent-run --list
 ```
 
+Example output:
+
 ```text
 | agent  | installed | modes            | family    | runs shell without sandbox in | health |
 |--------|-----------|------------------|-----------|-------------------------------|--------|
@@ -65,7 +67,7 @@ logging in to a new CLI.
 
 Ask your agent in plain language; the right skill loads by itself.
 
-**Size an experiment** (product-factory):
+**Size an experiment** (experiment):
 
 ```text
 Size an A/B test: baseline 4% conversion, detect a 5% relative lift, 6k eligible users a day.
@@ -78,7 +80,7 @@ Users per arm (smallest arm): 154,304 · total: 308,608 (alpha 0.05, 0.05 per co
 Run length: 52 days → plan 56 days (whole weeks)
 ```
 
-**Catch a broken experiment** (product-factory):
+**Catch a broken experiment** (experiment):
 
 ```text
 Assignment counts are 100083 vs 92443 on a 50/50 split, anything wrong?
@@ -95,7 +97,13 @@ chi2 303.18, p 6.69e-68 → MISMATCH: do not read results; find the cause
 Ask a different model whether this migration is safe.
 ```
 
-**Run an issue through the software factory** (factory):
+**Find what to work on** (discover):
+
+```text
+Retention dropped last month. Which metric should we actually try to move?
+```
+
+**Run an issue through the software factory** (build):
 
 ```text
 Run the factory on ENG-123
@@ -103,8 +111,8 @@ Run the factory on ENG-123
 
 ## 4. Where to go next
 
-- Running a whole growth bet: [Product factory](product-factory.md).
-- Wiring agents into your issue tracker: [Software factory](factory.md).
+- Running a whole growth bet: [Discover](discover.md), then [Experiment](experiment.md).
+- Wiring agents into your issue tracker: [Build](build.md).
 - Adding your own agent CLI or changing priorities: [Handoff and agent-run](handoff.md).
 
 ## Troubleshooting

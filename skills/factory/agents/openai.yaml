@@ -1,3 +1,0 @@
-interface:
-  display_name: "Software Factory"
-  short_description: "Run tracker issues with coding agents: plan, worktree, verify, draft PR, cross-model review"

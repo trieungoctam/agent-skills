@@ -5,6 +5,6 @@
 {"prompt": "Ask both of you: is this regex safe?", "class": "implicit", "expect": "handoff"}
 {"prompt": "Let another agent rewrite the parser module on this branch", "class": "implicit", "expect": "handoff"}
 {"prompt": "Ask every agent you have whether this lock-free queue is correct", "class": "implicit", "expect": "handoff"}
-{"prompt": "Dispatch ENG-12 to a worker and open a PR", "class": "lookalike", "expect": "factory"}
+{"prompt": "Dispatch ENG-12 to a worker and open a PR", "class": "lookalike", "expect": "build"}
 {"prompt": "Review this diff", "class": "lookalike", "expect": "none"}
 {"prompt": "What does git rebase do?", "class": "unrelated", "expect": "none"}

@@ -18,9 +18,10 @@ free tools, and can prove they work.
 
 ```bash
 python3 tools/check_skills.py                                        # structure, links, privacy
-python3 -m unittest discover -s skills/product-factory/scripts/tests
+python3 -m unittest discover -s skills/discover/scripts/tests
+python3 -m unittest discover -s skills/experiment/scripts/tests
 python3 -m unittest discover -s skills/handoff/scripts/tests
-python3 -m unittest discover -s skills/factory/scripts/tests
+python3 -m unittest discover -s skills/build/scripts/tests
 python3 -m unittest discover -s tests                                 # install.sh
 ```
 

@@ -6,6 +6,6 @@
   "homepage": "https://github.com/trieungoctam/product-factory",
   "repository": "https://github.com/trieungoctam/product-factory",
   "license": "MIT",
-  "keywords": ["product", "experimentation", "ab-testing", "growth", "software-factory", "coding-agents", "code-review"],
+  "keywords": ["product", "discovery", "experimentation", "ab-testing", "growth", "software-factory", "coding-agents", "code-review"],
   "skills": "./skills/"
 }

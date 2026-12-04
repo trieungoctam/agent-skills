@@ -1,12 +1,21 @@
-# Experiment statistics
+# Statistics reference
 
-`expstats.py` is a single file of standard-library Python (3.9+) that does every number the
-[product factory](product-factory.md) needs. Agents run it instead of doing statistics in their heads, and
-paste the command with its output into the station file, so every figure can be re-run by a person.
+Every number in this pack comes from one of two standard-library Python scripts (3.9+). Agents run them
+instead of doing statistics in their heads, and paste the command with its output into the station file, so a
+person can re-run every figure.
+
+| Script | Skill | Commands |
+|---|---|---|
+| [`expstats.py`](#expstatspy) | [experiment](experiment.md) | `size` · `mde` · `fpr` · `srm` · `monitor` · `readout` |
+| [`discovery.py`](#discoverypy) | [discover](discover.md) | `segments` · `opportunity` |
+
+Both accept `--json` before the command for machine-readable output. All examples below are real output from
+the files in each skill's `examples/` folder.
+
+## expstats.py
 
 ```bash
-python3 skills/product-factory/scripts/expstats.py <command> [options]
-python3 skills/product-factory/scripts/expstats.py --json <command> ...   # machine-readable output
+python3 skills/experiment/scripts/expstats.py <command> [options]
 ```
 
 | Command | Station | Answers |
@@ -17,15 +26,10 @@ python3 skills/product-factory/scripts/expstats.py --json <command> ...   # mach
 | [`srm`](#srm) | 7, 8 | Did randomisation split users the way we planned? |
 | [`monitor`](#monitor) | 7 | Is the running test safe, and which G4 case is it? |
 | [`readout`](#readout) | 8 | What is the decision, with what confidence? |
-| [`segments`](#segments) | 3 | Which segments behave abnormally? |
-| [`opportunity`](#opportunity) | 4 | Which desired outcome is most underserved? |
-
-All examples below are real output from the files in
-[`skills/product-factory/examples/`](../skills/product-factory/examples).
 
 ---
 
-## size
+### size
 
 Users per arm and run length for a planned test. Size on **triggered** users: the ones who reach the
 change, not all traffic.
@@ -44,7 +48,7 @@ Run length: 52 days → plan 56 days (whole weeks)
 | `--arms`, `--split` | more than two arms split alpha across comparisons; `--split 90,10` for unequal traffic |
 | `--daily-eligible`, `--exposure` | turns the sample into days, rounded up to whole weeks |
 
-## mde
+### mde
 
 The inverse of `size`: the smallest relative change this sample can detect.
 
@@ -53,7 +57,7 @@ $ expstats.py mde --n-per-arm 31234 --baseline 0.05
 Smallest detectable relative change (increase): 10.00%
 ```
 
-## fpr
+### fpr
 
 False positive risk: the chance that a significant result is not real, given how often ideas truly work.
 `--win-rate` converts your team's observed win rate into that prior.
@@ -63,7 +67,7 @@ $ expstats.py fpr --win-rate 0.2
 False positive risk of a significant win: 9.7% (alpha 0.05, power 80%, 22.6% of ideas truly work)
 ```
 
-## srm
+### srm
 
 Sample ratio mismatch: a chi-square test on assignment counts, flagged at p < 0.0005. A mismatch means the
 result is invalid, whatever it says.
@@ -75,7 +79,7 @@ chi2 303.18, p 6.69e-68 → MISMATCH: do not read results; find the cause
 
 `--weights control=9,variant=1` checks an intended unequal split.
 
-## monitor
+### monitor
 
 A safety report for a running test, one per look (D1, D3, D7, D14). It checks sample ratio, progress,
 data quality and guardrails, and recommends a G4 case. **The primary metric stays hidden** until the planned
@@ -116,7 +120,7 @@ The exit code is the case, so a scheduled job can alert on it:
 
 `--show-primary` exists only for an interim look that was pre-registered in the plan.
 
-## readout
+### readout
 
 The decision table for station 8: lift with confidence interval, Holm-corrected p-values, sample ratio,
 achieved power, false positive risk and guardrails, ending in a recommended G5 case.
@@ -148,7 +152,7 @@ probably smaller still (winner's curse). Expect less at rollout.
 Before the planned sample is reached, `readout` refuses to recommend a decision unless the plan
 pre-registered an interim boundary (`--z-boundary`).
 
-### Snapshot format
+#### Snapshot format
 
 `monitor` and `readout` read one CSV row per metric and arm, cumulative:
 
@@ -166,13 +170,21 @@ page_load_ms,guardrail,mean,control,31234,37480800,47790000000,decrease
 | `kind` | `proportion` (`sum` = successes) or `mean` (`sum` and `sum_sq` of the values) |
 | `direction` | `increase` or `decrease`: the direction that is good for this metric |
 
-## segments
+---
+
+## discovery.py
+
+```bash
+python3 skills/discover/scripts/discovery.py <segments|opportunity> <csv> [options]
+```
+
+### segments
 
 Station 3: compares each segment with the rest of its dimension, Holm-corrected. Abnormal means
 **different, not caused by**: it is a correlation to explain.
 
 ```console
-$ expstats.py segments examples/segments.csv
+$ discovery.py segments examples/segments.csv
 ```
 
 | Dimension | Segment | Users | Share | Rate | Rest | Rel diff | p (Holm) | Signal |
@@ -186,13 +198,13 @@ $ expstats.py segments examples/segments.csv
 
 Input: `dimension,segment,users,successes`.
 
-## opportunity
+### opportunity
 
 Station 4: Ulwick's opportunity score, importance + max(importance − satisfaction, 0), from real survey
 data. Without survey data the station labels its table `ASSUMPTION`.
 
 ```console
-$ expstats.py opportunity examples/outcomes.csv
+$ discovery.py opportunity examples/outcomes.csv
 ```
 
 | Desired outcome | Segment | Importance | Satisfaction | Opportunity | Band |
@@ -218,5 +230,5 @@ Input: `outcome,importance,satisfaction[,segment]`; `--scale pct` for 0–100 to
 | False positive risk | (α/2)(1−prior) / ((α/2)(1−prior) + power·prior) |
 | Surprising lifts | over 5% relative is flagged for verification (Twyman's law) |
 
-Tested by 43 unit tests in [`scripts/tests`](../skills/product-factory/scripts/tests), run in CI on Linux
-and macOS.
+Tested by unit tests in [`experiment/scripts/tests`](../skills/experiment/scripts/tests) and
+[`discover/scripts/tests`](../skills/discover/scripts/tests), run in CI on Linux and macOS.

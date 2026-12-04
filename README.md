@@ -8,16 +8,18 @@ work; you decide at every gate.
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ```
-product-factory  →  factory  →  handoff
- (why / what /       (build:      (any other agent:
-  test / decide)      issue → PR)  review, opinion)
+discover  ──build issue──▶  build  ──merged behind a flag──▶  experiment
+    ▲                                                            │
+    └──────────────────────── learning.md ───────────────────────┘
+          handoff: ask another agent, at any stage
 ```
 
-| Skill | What it does | Needs |
+| Skill | Question it answers | Needs |
 |---|---|---|
-| [`product-factory`](skills/product-factory/SKILL.md) | Runs a growth bet through 8 stations: objective, lever, segments, outcomes (JTBD), solution, experiment setup, monitoring, decision. Agents prepare evidence; the human decides at gates G1–G5. Statistics come from a tested stdlib script. | `python3` (3.9+) |
-| [`factory`](skills/factory/SKILL.md) | Software factory for tracker issues: plan, worker in its own git worktree, verify, draft PR, cross-model review, hand to the human. Agents never merge. | `git`, `gh`, `jq`, `python3`; any agent CLI |
-| [`handoff`](skills/handoff/SKILL.md) | Hands one question, review or edit to any installed coding agent (Factory Droid, Claude Code, Codex, pi, oh-my-pi, Gemini, Cursor, OpenCode, Antigravity, Kimi, Amp, or one you add) and brings the answer back. Picks a healthy agent and falls back when one fails. | `python3`, at least one agent CLI |
+| [`discover`](skills/discover/SKILL.md) | **What is worth building?** Stations 1–5: objective, lever, segments, user needs, solution and one build issue. You decide at G1 and G2. | `python3` (3.9+) |
+| [`build`](skills/build/SKILL.md) | **How do we ship it safely?** Tracker issue → worker in its own worktree → verified draft PR → review by a different model. Agents never merge. | `git`, `gh`, `jq`, `python3`; any agent CLI |
+| [`experiment`](skills/experiment/SKILL.md) | **Did it work?** Stations 6–8: pre-registered A/B test, safety monitoring, readout and decision. You decide at G3, G4 and G5. | `python3` (3.9+) |
+| [`handoff`](skills/handoff/SKILL.md) | **Who else should look?** Hands one question, review or edit to any installed coding agent and brings the answer back. | `python3`, at least one agent CLI |
 
 Each skill also works on its own. Everything is free: standard-library Python and shell, your own agent
 logins, no API keys and no services.
@@ -80,7 +82,7 @@ with the skill and replied with the exact line `expstats.py` prints.
 The statistics are a plain script you can run without any agent:
 
 ```bash
-python3 skills/product-factory/scripts/expstats.py size --baseline 0.04 --mde-rel 0.05 --daily-eligible 6000
+python3 skills/experiment/scripts/expstats.py size --baseline 0.04 --mde-rel 0.05 --daily-eligible 6000
 skills/handoff/scripts/agent-run --list     # installed agents, modes, model family, health
 ```
 
@@ -90,16 +92,7 @@ Each skill has `evals/triggers.jsonl`: prompts that should trigger it (`direct`,
 that should not (`near_miss`, `control`). `tools/trigger_eval.py` runs them through `claude -p` in a
 throwaway repo that holds only these skills, and scores the first tool call.
 
-Latest run: 2026-12-04, Claude Opus 5.5, Claude Code 2.1.336, one run per prompt (quick mode).
-
-| Skill | direct (≥ 75%) | indirect (≥ 50%) | near miss (≤ 5%) | control (0%) |
-|---|---|---|---|---|
-| product-factory | 100% | 50% | 0% | 0% |
-| factory | 100% | 67% | 0% | 0% |
-| handoff | 100% | 75% | 0% | 0% |
-
-Indirect prompts are the weak spot: the model sometimes answers a stats question with Bash before it
-loads `product-factory`. Per-prompt results are in each skill's `evals/baseline.json`.
+Results are being re-measured after the split into four skills; see [docs/evals.md](docs/evals.md).
 
 ## Safety defaults
 
@@ -116,9 +109,10 @@ See [SECURITY.md](SECURITY.md) for what counts as a security bug.
 
 ```bash
 python3 tools/check_skills.py                                        # structure, links, privacy
-python3 -m unittest discover -s skills/product-factory/scripts/tests # statistics
+python3 -m unittest discover -s skills/discover/scripts/tests        # discovery statistics
+python3 -m unittest discover -s skills/experiment/scripts/tests      # experiment statistics
 python3 -m unittest discover -s skills/handoff/scripts/tests         # agent-run, fake agents
-python3 -m unittest discover -s skills/factory/scripts/tests         # ship/done, fake gh
+python3 -m unittest discover -s skills/build/scripts/tests           # ship/done, fake gh
 python3 -m unittest discover -s tests                                # install.sh, fake harnesses
 python3 tools/trigger_eval.py                                        # trigger evals (uses quota)
 ```
