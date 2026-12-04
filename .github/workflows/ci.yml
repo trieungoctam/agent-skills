@@ -33,6 +33,8 @@ jobs:
         run: $PY -m unittest discover -s skills/handoff/scripts/tests -v
       - name: factory-ship and factory-done end to end (local origin, fake gh)
         run: $PY -m unittest discover -s skills/factory/scripts/tests -v
+      - name: install.sh with fake harnesses
+        run: $PY -m unittest discover -s tests -v
       - name: agent-run CLI smoke
         run: $PY skills/handoff/scripts/agent-run --list
   shell:
@@ -44,4 +46,4 @@ jobs:
       - name: bash syntax
         run: for f in skills/factory/scripts/factory-*; do bash -n "$f"; done
       - name: shellcheck
-        run: shellcheck -x -P SCRIPTDIR -e SC2001 skills/factory/scripts/factory-*
+        run: shellcheck -x -P SCRIPTDIR -e SC2001 skills/factory/scripts/factory-* install.sh

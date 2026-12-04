@@ -4,7 +4,7 @@
 it with whichever coding agent you have installed, and review it with a different model. Agents do the
 work; you decide at every gate.
 
-[![ci](https://github.com/trieungoctam/agent-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/trieungoctam/agent-skills/actions/workflows/ci.yml)
+[![ci](https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/trieungoctam/product-factory/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ```
@@ -27,18 +27,45 @@ logins, no API keys and no services.
 **Claude Code** (plugin):
 
 ```
-/plugin install product-factory --marketplace trieungoctam/agent-skills
+/plugin install product-factory --marketplace trieungoctam/product-factory
 ```
 
-**Codex, or any agent that reads skill folders**:
+**Codex** (plugin, same manifest):
 
 ```bash
-git clone https://github.com/trieungoctam/agent-skills.git
-for s in agent-skills/skills/*/; do
-  ln -s "$PWD/$s" ~/.agents/skills/   # Codex
-  # ln -s "$PWD/$s" ~/.claude/skills/ # Claude Code without the plugin
-done
+codex plugin marketplace add trieungoctam/product-factory
+codex plugin add product-factory@product-factory
 ```
+
+**Every other harness, or without plugins**: clone once and let `install.sh` link the skills into the
+folder each installed harness reads. It only creates symlinks and never replaces a skill you already have.
+
+```bash
+git clone https://github.com/trieungoctam/product-factory.git
+cd product-factory
+./install.sh --dry-run     # see what it would do
+./install.sh               # every harness on your PATH
+./install.sh --only codex,droid
+./install.sh --project ~/code/my-app   # one project instead of your home
+./install.sh --uninstall
+```
+
+| Harness | Skill folder `install.sh` uses | Checked on 2026-12-04 |
+|---|---|---|
+| Claude Code | `~/.claude/skills` (or the plugin) | ran the skill's script |
+| Codex | `~/.agents/skills` (or the plugin) | plugin installs; ran the skill's script |
+| Factory Droid | `~/.factory/skills` | ran the skill's script |
+| oh-my-pi (omp) | `~/.agents/skills` | found and read the skill |
+| Antigravity (agy) | `~/.agents/skills` | found and read the skill; `edit` works |
+| pi | `~/.agents/skills` | folder from pi's source; live run blocked by login |
+| Gemini CLI | `~/.agents/skills` | folder from Gemini's source; live run blocked by login |
+| Kimi | first existing of `~/.config/agents/skills`, `~/.agents/skills`, `~/.kimi/skills`, `~/.claude/skills`, `~/.codex/skills` | folder rule from Kimi's source; live run blocked by config |
+| Cursor CLI | `~/.cursor/skills` | folder from the binary; live run blocked by login |
+| OpenCode | `~/.config/opencode/skills` | folder from the binary; live run blocked by account balance |
+| Amp | `~/.agents/skills` | folder from the binary; live run blocked by an outdated CLI |
+
+"Ran the skill's script" means: in a fresh repo, the harness was asked to check a sample ratio mismatch
+with the skill and replied with the exact line `expstats.py` prints.
 
 ## Try it
 
@@ -92,6 +119,7 @@ python3 tools/check_skills.py                                        # structure
 python3 -m unittest discover -s skills/product-factory/scripts/tests # statistics
 python3 -m unittest discover -s skills/handoff/scripts/tests         # agent-run, fake agents
 python3 -m unittest discover -s skills/factory/scripts/tests         # ship/done, fake gh
+python3 -m unittest discover -s tests                                # install.sh, fake harnesses
 python3 tools/trigger_eval.py                                        # trigger evals (uses quota)
 ```
 
@@ -101,7 +129,7 @@ plus shellcheck.
 ## Contributing
 
 Ideas, new agent adapters and new skills are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first;
-questions go to [Discussions](https://github.com/trieungoctam/agent-skills/discussions).
+questions go to [Discussions](https://github.com/trieungoctam/product-factory/discussions).
 
 ## License
 

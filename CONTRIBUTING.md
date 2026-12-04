@@ -21,6 +21,7 @@ python3 tools/check_skills.py                                        # structure
 python3 -m unittest discover -s skills/product-factory/scripts/tests
 python3 -m unittest discover -s skills/handoff/scripts/tests
 python3 -m unittest discover -s skills/factory/scripts/tests
+python3 -m unittest discover -s tests                                 # install.sh
 ```
 
 CI runs the same on Linux and on macOS's own `python3`.
