@@ -98,6 +98,14 @@ class Selection(Base):
         self.assertEqual(code, 0)
         self.assertIn("cross-model not guaranteed", out)
 
+    def test_missing_login_program_is_not_logged_in(self):
+        spec = fake("ok")
+        spec["login"] = ["definitely-not-installed-login-check", "status"]
+        self.agents({"lg": spec}, ["lg"])
+        code, _, err = self.run_cli("lg", "read", str(self.repo))
+        self.assertEqual(code, 4)
+        self.assertIn("not logged in", err)
+
     def test_read_needs_read_mode(self):
         self.agents({"wr": fake("ok", modes=("edit", "work"))}, ["wr"])
         code, _, err = self.run_cli("wr", "read", str(self.repo))

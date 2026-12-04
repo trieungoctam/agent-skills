@@ -5,6 +5,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `build`: `factory-chore` (chore lane with a small bash contract, cross-model review, draft PR, optional Linear
+  issue), `factory-tick` (hourly sync, opt-in pickup) and `factory-stats` (PRs per agent, hours to merge, rework).
+- Shared lane gates: kill switch, review queue, drafts in flight, Codex usage window; usage limits are skips.
+- `FACTORY_REPO=owner/repo` for remotes behind an SSH host alias.
+
+### Fixed
+- `agent-run`: a missing login-check program now means "not logged in" (exit 4) instead of a crash.
+
 ## [0.1.0]
 
 ### Added

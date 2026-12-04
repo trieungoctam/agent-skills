@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# factory-tick <repo-dir> [factory-pickup options...]
+# One scheduled tick (cron, launchd, CI), meant to run every hour:
+#   - always: factory-sync (default-branch health; bring agent PRs up to date so CI reruns on the real base);
+#   - only when $FACTORY_STATE_DIR/pickup.enabled exists: factory-pickup <repo-dir> <options...>.
+# Pickup is opt-in: create the file once the factory numbers (factory-stats) hold for a couple of weeks.
+# Log: $FACTORY_STATE_DIR/tick/<date>.log. Always exits 0 so a scheduler does not retry in a loop.
+set -uo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=factory-lib.sh
+. "$here/factory-lib.sh"
+[ $# -ge 1 ] || die "usage: factory-tick <repo-dir> [factory-pickup options...]"
+repo_dir=$1; shift
+mkdir -p "$FACTORY_STATE_DIR/tick"
+log="$FACTORY_STATE_DIR/tick/$(date +%Y%m%d).log"
+{ echo "== $(date '+%H:%M') $repo_dir"; "$here/factory-sync" "$repo_dir"; echo "sync rc=$?"; } >>"$log" 2>&1
+if [ -e "$FACTORY_STATE_DIR/pickup.enabled" ]; then
+  "$here/factory-pickup" "$repo_dir" "$@" >>"$log" 2>&1
+  echo "pickup rc=$?" >>"$log"
+fi
+exit 0

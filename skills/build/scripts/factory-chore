@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# factory-chore <repo-dir> <chore>
+# Chore lane: one unattended, machine-verified change per run, handed to the human review queue as a PR.
+# A chore is a bash file <chore>.sh, looked up in $FACTORY_CHORES_DIR, then <repo>/.factory/chores, then this
+# skill's chores/ folder. It defines:
+#   CHORE_SLUG                                   short name, used in branch names
+#   chore_target <worktree>        -> "<target> <count>" for the next piece of work, nothing when done
+#   chore_prompt <wt> <target> <count> <key>     the worker prompt (stdout)
+#   chore_verify <wt> <target>                   deterministic check; non-zero exit = do not ship
+#   chore_title <target>                         Conventional Commit title
+#   chore_review_rules <target>  (optional)      extra rules for the reviewer
+#
+# Skips (exit 0, prints why): $FACTORY_STATE_DIR/chore.disabled, review queue or in-flight limit reached,
+# Codex usage at FACTORY_MAX_QUOTA, a PR of this chore still open, or nothing left to do.
+# Flow: factory-start → agent-run <writer> work (low) → chore_verify → review by a different model family
+#       (agent-run auto read --writer <writer>) → factory-ship (draft) → CI → ready only if review PASS and
+#       CI green → optional tracker step.
+# Writer: FACTORY_CHORE_WRITER (default codex). Tracker step, in this order:
+#   FACTORY_CHORE_AFTER   a command with {url} {verdict} {state} {title} {key} {report} replaced, or
+#   FACTORY_LINEAR_TEAM   a Linear issue through skill linear (optional FACTORY_LINEAR_PROJECT,
+#                         FACTORY_CHORE_LABELS="a,b", FACTORY_STATE_READY, FACTORY_STATE_DRAFT).
+# Report: $FACTORY_STATE_DIR/chores/<time>-<chore>.md
+set -uo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+# shellcheck source=factory-lib.sh
+. "$here/factory-lib.sh"
+[ $# -eq 2 ] || die "usage: factory-chore <repo-dir> <chore>"
+export AI_AGENT=${AI_AGENT:-factory-chore}   # repo hooks and guards treat this run as an agent
+chore=$2
+main=$(main_checkout "$1"); repo=$(origin_repo "$main")
+def=""
+for d in ${FACTORY_CHORES_DIR:+"$FACTORY_CHORES_DIR"} "$main/.factory/chores" "$here/../chores"; do
+  if [ -f "$d/$chore.sh" ]; then def="$d/$chore.sh"; break; fi
+done
+[ -n "$def" ] || die "no chore '$chore' (looked in \$FACTORY_CHORES_DIR, $main/.factory/chores, $here/../chores)"
+# shellcheck source=/dev/null
+. "$def"
+: "${CHORE_SLUG:?chore file must set CHORE_SLUG}"
+writer=${FACTORY_CHORE_WRITER:-codex}
+
+mkdir -p "$FACTORY_STATE_DIR/chores"
+report="$FACTORY_STATE_DIR/chores/$(date +%Y%m%d-%H%M)-$chore.md"
+log() { printf '%s\n' "$*" | tee -a "$report"; }
+skip() { log "skip: $*"; exit 0; }
+
+log "# chore $chore · $repo · $(date '+%Y-%m-%d %H:%M')"
+why=$(lane_gates "$repo" chore) || skip "$why"
+open=$(gh pr list -R "$repo" --state open --limit 100 --json headRefName) || die "gh failed"
+if [ "$(jq --arg s "/chore-$CHORE_SLUG-" '[.[] | select(.headRefName | contains($s))] | length' <<<"$open")" -gt 0 ]; then
+  skip "a PR of chore $CHORE_SLUG is still open"
+fi
+
+key="chore-$CHORE_SLUG-$(date +%Y%m%d%H%M)"
+start=$("$here/factory-start" "$main" "$key" "$writer" "$CHORE_SLUG" 2>&1) || { log "$start"; die "factory-start failed"; }
+wt=$(sed -n 's/^WORKTREE=//p' <<<"$start"); branch=$(sed -n 's/^BRANCH=//p' <<<"$start")
+read -r target count < <(chore_target "$wt"; echo)
+if [ -z "${target:-}" ]; then
+  git -C "$main" worktree remove "$wt" && git -C "$main" branch -D "$branch" >/dev/null
+  skip "nothing left to do for chore $CHORE_SLUG"
+fi
+log "- Target: $target (${count:-?}) · worktree: $wt"
+
+prompt="$FACTORY_STATE_DIR/chores/$key.prompt.md"
+chore_prompt "$wt" "$target" "${count:-}" "$key" >"$prompt"
+worker=$("$here/agent-run" "$writer" work "$wt" --effort low <"$prompt" 2>&1)
+log "## Worker" "$worker"
+if usage_limited "$worker"; then skip "the writer hit its usage limit (worktree kept: $wt)"; fi
+if ! verify=$(chore_verify "$wt" "$target" 2>&1); then
+  log "## Verify: FAIL" '```' "$(tail -40 <<<"$verify")" '```' "Worktree kept for a person: $wt"
+  exit 1
+fi
+log "## Verify: PASS"
+
+rules=$(declare -F chore_review_rules >/dev/null && chore_review_rules "$target" || true)
+review=$({ printf '%s\n' "You are an independent reviewer; you did not write this change. Read-only.
+Chore '$CHORE_SLUG' on '$target' in the repository in your working directory. Behaviour must not change;
+no ignores, no weakened types or tests. ${rules}
+First line: PASS or BLOCK. Then findings as file:line — problem — fix.
+
+The uncommitted diff:"; git -C "$wt" diff; } | "$here/agent-run" auto read "$wt" --effort high --writer "$writer" 2>&1)
+verdict=$(sed '/^[[:space:]]*$/d' <<<"$review" | head -1 | grep -oE '\b(PASS|BLOCK)\b' | head -1)
+verdict=${verdict:-BLOCK}
+log "## Review: $verdict" "$review"
+
+title="$(chore_title "$target") ($key)"
+body="$FACTORY_STATE_DIR/chores/$key.pr.md"
+{ echo "## What"; echo "Chore lane \`$CHORE_SLUG\` on \`$target\`${count:+ ($count)}."
+  echo; echo "## Proof of work"; echo '```'; tail -15 <<<"$verify"; echo '```'
+  echo; echo "## Review ($verdict)"; echo "$review"
+  echo; echo "<details><summary>Agent notes</summary>"; echo
+  echo "Writer: $writer (agent-run work, low) · Reviewer: a different model family (agent-run read) · Report: \`$report\`"
+  echo "</details>"
+} >"$body"
+url=$("$here/factory-ship" "$wt" "$title" "$body" 2>&1 | sed -n 's/^PR: //p')
+[ -n "$url" ] || die "factory-ship failed (worktree: $wt)"
+log "- PR: $url"
+
+state=${FACTORY_STATE_DRAFT:-In Progress}
+if [ "$verdict" = PASS ] && tmo "${FACTORY_CI_TIMEOUT:-1800}" gh pr checks "$url" -R "$repo" --watch --interval 30 >/dev/null 2>&1; then
+  gh pr ready "$url" -R "$repo" >/dev/null && state=${FACTORY_STATE_READY:-In Review}
+  log "- CI green and review PASS → ready for a person"
+else
+  log "- Kept as draft (review $verdict, or CI not green)"
+fi
+
+if [ -n "${FACTORY_CHORE_AFTER:-}" ]; then
+  cmd=$FACTORY_CHORE_AFTER
+  for kv in "url=$url" "verdict=$verdict" "state=$state" "title=$title" "key=$key" "report=$report"; do
+    cmd=${cmd//\{${kv%%=*}\}/${kv#*=}}
+  done
+  tmo 300 bash -c "$cmd" >>"$report" 2>&1 || log "- tracker step failed (see report)"
+elif [ -n "${FACTORY_LINEAR_TEAM:-}" ] && [ -f "$here/../../linear/scripts/linear.py" ]; then
+  L=(python3 "$here/../../linear/scripts/linear.py" --json)
+  args=(issue create --team "$FACTORY_LINEAR_TEAM" --title "$title" --state "$state" --body-file -)
+  [ -n "${FACTORY_LINEAR_PROJECT:-}" ] && args+=(--project "$FACTORY_LINEAR_PROJECT")
+  IFS=, read -r -a labels <<<"${FACTORY_CHORE_LABELS:-}"
+  for l in "${labels[@]}"; do [ -n "$l" ] && args+=(--label "$l"); done
+  # shellcheck disable=SC2016  # backticks are Markdown, not command substitution
+  if issue=$(printf 'Chore lane `%s` on `%s`.\n\nPR: %s · review: %s · report: `%s`\n' \
+               "$CHORE_SLUG" "$target" "$url" "$verdict" "$report" | "${L[@]}" "${args[@]}" 2>&1); then
+    ikey=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["identifier"])' <<<"$issue")
+    "${L[@]}" link "$ikey" --url "$url" --title "PR" >/dev/null 2>&1
+    log "- Linear: $ikey"
+  else
+    log "- Linear step failed: $issue"
+  fi
+fi
+log "Done."

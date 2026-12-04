@@ -40,7 +40,10 @@ Below, `$F` is this skill's `scripts/` directory.
 | `factory-ship <wt> "<title>" <pr-body.md>` | commit all, block `.env` and tool output, push, open or update a draft PR |
 | `factory-sync <repo>` | default-branch health, update agent PRs that are behind, check summary; exit 1 when red |
 | `factory-done <wt>` | after merge/close: remove worktree and local branch (refuses if PR open or changes left) |
-| `factory-pickup <repo> --team KEY` | for a schedule: pick the next Ready Linear issue for this repo, behind a kill switch, a WIP limit and a green default branch; starts `FACTORY_FOREMAN` only if set |
+| `factory-pickup <repo> --team KEY` | for a schedule: pick the next Ready Linear issue for this repo behind the lane gates; starts `FACTORY_FOREMAN` only if set |
+| `factory-tick <repo> [pickup options]` | the hourly job: `factory-sync` always, `factory-pickup` only when `pickup.enabled` exists |
+| `factory-chore <repo> <chore>` | chore lane: one machine-verified change per run (a `chores/<name>.sh` contract), reviewed by another model family, shipped as a PR |
+| `factory-stats <repo> [days]` | factory numbers from GitHub: PRs per agent, hours to merge, rework, queue sizes |
 | `agent-run <agent\|auto> <read\|edit\|work> <dir>` | run any installed agent CLI headless (from skill `handoff`) |
 
 ## With Linear (skill `linear`)
@@ -53,6 +56,16 @@ When the tracker is Linear, read and write it through skill `linear` (Linear MCP
 - After shipping: `link <KEY> --url <pr-url> --title "PR #<n>"`.
 - Scheduled pickup: `factory-pickup <repo> --team <KEY>` (dry run unless `FACTORY_FOREMAN` is set). Turn it on
   only after a few weeks of manual runs go well; `pickup.disabled` in the state folder stops it.
+
+## Scheduled lanes
+`factory-tick`, `factory-pickup` and `factory-chore` run unattended and share the same gates, so they never pile
+work on people: a kill switch (`<lane>.disabled` in `$FACTORY_STATE_DIR`, default
+`~/.local/state/product-factory`), at most `FACTORY_MAX_REVIEW` (5) agent PRs waiting for a person, at most
+`FACTORY_MAX_INFLIGHT` (3) drafts in flight, and the Codex usage window below `FACTORY_MAX_QUOTA` (90%). A run
+that hits an agent's usage limit is a skip, not a failure. Each run writes a report next to the switches.
+A chore lives in `$FACTORY_CHORES_DIR`, `<repo>/.factory/chores/` or this skill's `chores/`; see
+`chores/no-explicit-any.sh` for the contract. Turn pickup on only after `factory-stats` holds for a couple of
+weeks.
 
 ## Agents are dynamic
 Any coding-agent CLI on the machine can write or review. `$F/agent-run --list` shows installed agents,

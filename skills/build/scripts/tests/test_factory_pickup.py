@@ -12,10 +12,11 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent.parent
 GH = r'''#!/usr/bin/env python3
-import sys
+import os, sys
 a = sys.argv[1:]
 if a[:2] == ["repo", "view"]: print("main")
-elif a[:2] in (["run", "list"], ["pr", "list"]): print("[]")
+elif a[:2] == ["run", "list"]: print("[]")
+elif a[:2] == ["pr", "list"]: print(os.environ.get("FAKE_PRS", "[]"))
 '''
 
 
@@ -112,7 +113,22 @@ class Pickup(unittest.TestCase):
         r = self.pickup(env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual((self.repo / "picked.txt").read_text().strip(), "foreman-started-on ENG-3")
-        self.assertEqual(len(list((self.state / "runs").glob("*-ENG-3.log"))), 1)
+        report = next((self.state / "pickup").glob("*.md")).read_text()
+        self.assertIn("KEY=ENG-3", report)
+        self.assertIn("## Foreman (exit 0)", report)
+
+    def test_review_queue_full_skips(self):
+        prs = [{"headRefName": f"codex/eng-{i}-x", "isDraft": False} for i in range(5)]
+        r = self.pickup(env={**self.env, "FAKE_PRS": json.dumps(prs)})
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("review queue full", r.stdout)
+        self.assertNotIn("KEY=", r.stdout)
+
+    def test_foreman_usage_limit_is_a_skip(self):
+        env = {**self.env, "FACTORY_FOREMAN": "echo 'You have hit your 5-hour limit · resets 4am'"}
+        r = self.pickup(env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("skip: the foreman hit its usage limit", r.stdout)
 
 
 if __name__ == "__main__":
