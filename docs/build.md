@@ -96,13 +96,15 @@ A chore is a small bash contract that a schedule can run again and again, one sa
 CHORE_SLUG=no-explicit-any
 chore_target()  { …; }   # "<target> <count>" for the next piece of work, nothing when done
 chore_prompt()  { …; }   # the worker prompt
-chore_verify()  { …; }   # deterministic check; non-zero = do not ship
+chore_verify()  { …; }   # deterministic check; non-zero = do not ship; must fail before any change
 chore_title()   { …; }   # Conventional Commit title
 ```
 
 `factory-chore <repo> <name>` creates a worktree, lets the writer (`FACTORY_CHORE_WRITER`, default codex) do
 one step, runs `chore_verify`, asks a reviewer from a different model family, ships a draft PR, and marks it
-ready only when the review passes and CI is green. With `FACTORY_LINEAR_TEAM` set it also files a Linear issue.
+ready only when the review passes and CI is green. Before the writer starts, `chore_verify` runs on the untouched
+target: if it already passes, the check measures nothing, so the run stops and names the chore to fix. The
+review goes into the PR body in `FACTORY_REVIEW_LANGUAGE` (default English). With `FACTORY_LINEAR_TEAM` set it also files a Linear issue.
 The example [`no-explicit-any`](../skills/build/chores/no-explicit-any.sh) removes explicit `any` from one
 package per run and locks the rule for that package, so the count only goes down.
 

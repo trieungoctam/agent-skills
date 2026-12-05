@@ -12,10 +12,11 @@
 #
 # Skips (exit 0, prints why): $FACTORY_STATE_DIR/chore.disabled, review queue or in-flight limit reached,
 # Codex usage at FACTORY_MAX_QUOTA, a PR of this chore still open, or nothing left to do.
-# Flow: factory-start → agent-run <writer> work (low) → chore_verify → review by a different model family
+# Flow: factory-start → chore_verify must fail → agent-run <writer> work (low) → chore_verify → review by a different model family
 #       (agent-run auto read --writer <writer>) → factory-ship (draft) → CI → ready only if review PASS and
 #       CI green → optional tracker step.
-# Writer: FACTORY_CHORE_WRITER (default codex). Tracker step, in this order:
+# chore_verify must fail on the untouched target; if it passes, the check is broken and the run stops.
+# Writer: FACTORY_CHORE_WRITER (default codex). Review language: FACTORY_REVIEW_LANGUAGE (default English). Tracker step, in this order:
 #   FACTORY_CHORE_AFTER   a command with {url} {verdict} {state} {title} {key} {report} replaced, or
 #   FACTORY_LINEAR_TEAM   a Linear issue through skill linear (optional FACTORY_LINEAR_PROJECT,
 #                         FACTORY_CHORE_LABELS="a,b", FACTORY_STATE_READY, FACTORY_STATE_DRAFT).
@@ -59,6 +60,12 @@ if [ -z "${target:-}" ]; then
   skip "nothing left to do for chore $CHORE_SLUG"
 fi
 log "- Target: $target (${count:-?}) · worktree: $wt"
+# A check that already passes before any change measures nothing: stop before spending a worker run.
+if baseline=$(chore_verify "$wt" "$target" 2>&1); then
+  git -C "$main" worktree remove --force "$wt" && git -C "$main" branch -D "$branch" >/dev/null
+  log "## Verify passes before any change: the check is broken" '```' "$(tail -20 <<<"$baseline")" '```'
+  die "chore_verify of $CHORE_SLUG passes on the untouched target $target; fix the check"
+fi
 
 prompt="$FACTORY_STATE_DIR/chores/$key.prompt.md"
 chore_prompt "$wt" "$target" "${count:-}" "$key" >"$prompt"
@@ -75,6 +82,7 @@ rules=$(declare -F chore_review_rules >/dev/null && chore_review_rules "$target"
 review=$({ printf '%s\n' "You are an independent reviewer; you did not write this change. Read-only.
 Chore '$CHORE_SLUG' on '$target' in the repository in your working directory. Behaviour must not change;
 no ignores, no weakened types or tests. ${rules}
+The review goes into the PR body: write it in ${FACTORY_REVIEW_LANGUAGE:-English}.
 First line: PASS or BLOCK. Then findings as file:line — problem — fix.
 
 The uncommitted diff:"; git -C "$wt" diff; } | "$here/agent-run" auto read "$wt" --effort high --writer "$writer" 2>&1)

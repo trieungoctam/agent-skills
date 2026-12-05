@@ -55,7 +55,9 @@ print("Result: replaced TODO")
 
 REVIEWER = r'''#!/usr/bin/env python3
 import os, sys
-sys.stdin.read()
+prompt = sys.stdin.read()
+if os.environ.get("FAKE_PROMPT_LOG"):
+    open(os.environ["FAKE_PROMPT_LOG"], "w").write(prompt)
 print(os.environ.get("FAKE_VERDICT", "PASS"))
 print("notes.txt:1 — fine")
 '''
@@ -152,6 +154,31 @@ class Lanes(unittest.TestCase):
         self.assertFalse(prs[0]["isDraft"])
         self.assertTrue(any("FAMILY: anthropic" in line for line in r.stdout.splitlines()),
                         "the reviewer must come from a different model family than the writer")
+
+    def review_prompt(self, extra=None):
+        log = Path(self.tmp.name) / "review-prompt.txt"
+        r = self.run_script("factory-chore", str(self.main), "todo", extra={"FAKE_PROMPT_LOG": str(log), **(extra or {})})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return log.read_text()
+
+    def test_chore_review_is_written_in_english_by_default(self):
+        self.assertIn("write it in English", self.review_prompt())
+
+    def test_chore_review_language_can_be_set(self):
+        self.assertIn("write it in German", self.review_prompt({"FACTORY_REVIEW_LANGUAGE": "German"}))
+
+    def test_chore_stops_when_verify_passes_before_any_change(self):
+        chore = self.main / ".factory" / "chores" / "todo.sh"
+        chore.write_text(CHORE.replace('! grep -q TODO "$1/$2" && echo', 'echo'))
+        git("commit", "-qam", "broken check", cwd=self.main, env=self.env)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.main, env=self.env)
+        r = self.run_script("factory-chore", str(self.main), "todo")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("the check is broken", r.stdout)
+        self.assertNotIn("## Worker", r.stdout)
+        self.assertEqual(self.gh()["prs"], [])
+        self.assertEqual(git("worktree", "list", cwd=self.main).stdout.count("\n"), 1)
+        self.assertNotIn("chore-todo", git("branch", "--list", cwd=self.main).stdout)
 
     def test_chore_block_keeps_draft(self):
         r = self.run_script("factory-chore", str(self.main), "todo", extra={"FAKE_VERDICT": "BLOCK"})
