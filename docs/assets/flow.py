@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape
 
-W, H = 1720, 1640
+W = 1720
+D = 559                # how far the experiment block sits below its original place
+H = 1640 + D
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
@@ -96,6 +98,31 @@ class Svg:
                  f'fill="{self.t["chip"]}"/>')
         self.text(cx, cy + 4, s, 11, "chip_ink", 600, mono=True)
 
+    def pill(self, cx: float, cy: float, s: str, color: str = "build") -> None:
+        w = len(s) * 6.8 + 18
+        self.add(f'<rect x="{cx - w / 2:.0f}" y="{cy - 10:.0f}" width="{w:.0f}" height="20" rx="10" '
+                 f'fill="{self.t["card"]}" stroke="{self.t[color]}" stroke-width="1.4"/>')
+        self.text(cx, cy + 4, s, 11, color, 650, mono=True)
+
+    def card(self, x: float, y: float, w: float, h: float, title: str, lines: Sequence[str],
+             mono: bool = False) -> None:
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{self.t["card"]}" '
+                 f'stroke="{self.t["frame"]}" stroke-width="1.2"/>')
+        self.add(f'<rect x="{x}" y="{y}" width="5" height="{h}" rx="2" fill="{self.t["build"]}"/>')
+        self.text(x + 18, y + 24, title, 13, "ink", 650, "start")
+        for i, line in enumerate(lines):
+            assert len(line) * (7.2 if mono else CHAR) + 30 <= w, f"text too wide for its card: {line!r}"
+            self.text(x + 18, y + 46 + 17 * i, line, 11 if mono else 12, "muted", 400, "start", mono=mono)
+
+    def lane(self, y: float, h: float, name: str, sub: Sequence[str], last: bool = False) -> None:
+        if not last:
+            self.add(f'<line x1="44" y1="{y + h}" x2="{W - 44}" y2="{y + h}" stroke="{self.t["frame"]}" '
+                     f'stroke-dasharray="4 4"/>')
+        self.text(56, y + h / 2 - 8, name, 13, "ink", 700, "start")
+        for i, line in enumerate(sub):
+            assert len(line) * 6.8 + 56 <= 210, f"lane label too wide: {line!r}"
+            self.text(56, y + h / 2 + 10 + 15 * i, line, 11, "muted", 400, "start", mono=True)
+
     def band(self, y: float, h: float, name: str, title: str, sub: str) -> None:
         self.add(f'<rect x="24" y="{y}" width="{W - 48}" height="{h}" rx="16" fill="{self.t["band_" + name]}"/>')
         self.add(f'<rect x="24" y="{y}" width="6" height="{h}" rx="3" fill="{self.t[name]}"/>')
@@ -107,8 +134,8 @@ def draw(theme: str) -> str:
     t = THEMES[theme]
     s = Svg(t)
     s.add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" '
-          'aria-label="The product-factory loop: discover (stations 1 to 5, gates G1 and G2), build (issue to '
-          'reviewed and merged PR), experiment (stations 6 to 8, gates G3 to G5, cases 1 to 4), and learning '
+          'aria-label="The product-factory loop: discover (stations 1 to 5, gates G1 and G2), build (swimlanes: Linear and GitHub, you, the foreman, Droid as coder, Codex as reviewer; '
+          'issue to a reviewed PR that a person merges), experiment (stations 6 to 8, gates G3 to G5, cases 1 to 4), and learning '
           'feedback back to the objective and the lever.">')
     s.add("<defs>")
     for c in ("line", "gate", "warn", "learn", "build"):
@@ -124,8 +151,8 @@ def draw(theme: str) -> str:
 
     # ---------------------------------------------------------------- bands
     s.band(92, 196, "discover", "discover", "stations 1–5")
-    s.band(318, 138, "build", "build", "issue → reviewed PR → a person merges")
-    s.band(486, 940, "experiment", "experiment", "stations 6–8")
+    s.band(330, 686, "build", "build", "")
+    s.text(320, 352, "swimlanes: who hands what to whom, from the build issue to a person's merge", 12, "muted", 400, "start")
 
     # ---------------------------------------------------------------- row A: discover
     ay, ah = 128, 130
@@ -151,36 +178,106 @@ def draw(theme: str) -> str:
     s.text(665, ay + ah + 20, "rework ↺ 1–2 · drop", 11, "gate", 600, mono=True)
     s.text(1305, ay + ah + 20, "back to 3 · drop", 11, "gate", 600, mono=True)
 
-    # ---------------------------------------------------------------- row B: build (right to left)
-    by, bh = 352, 92
-    s.path([(1560, ay + ah), (1560, by - 2)], color="build", label="Ticket", at=(1572, 283), anchor="start",
-           label_color="build")
-    s.box(1440, by, 240, bh, "Build issue", ["Repo, acceptance, scope", "Ticket travels with it"],
-          tag="x", tag_color="build")
-    s.box(1180, by, 230, bh, "Worker in a worktree", ["any installed agent", "never on the default branch"],
-          tag="x", tag_color="build")
-    s.box(920, by, 230, bh, "Proof of work", ["tests · lint · types", "→ draft PR, Fixes KEY"],
-          tag="x", tag_color="build")
-    s.box(660, by, 230, bh, "Cross-model review", ["handoff: another family", "PASS or BLOCK, 2 rounds"],
-          tag="x", tag_color="build")
-    s.diamond(552, by + bh / 2, 120, 88, ["Merge?", "a person", "merges"])
-    s.box(110, by, 330, bh, "Shipped behind a flag (off)", ["merged, deployed, not exposed",
-          "factory-tick keeps PRs on the real base"], tag="x", tag_color="build")
-    bm = by + bh / 2
-    s.path([(1440, bm), (1412, bm)], color="build")
-    s.path([(1180, bm), (1152, bm)], color="build")
-    s.path([(920, bm), (892, bm)], color="build")
-    s.path([(660, bm), (614, bm)], color="build", label="PASS", at=(637, bm - 8), label_color="build")
-    s.path([(492, bm), (442, bm)], color="build")
-    s.path([(775, by + bh), (775, by + bh + 14), (1295, by + bh + 14), (1295, by + bh + 2)], color="warn",
-           label="BLOCK → the writer fixes", at=(1035, by + bh + 10), label_color="warn")
+    # ---------------------------------------------------------------- build: swimlanes
+    lanes = [("Linear · GitHub", ["issue state, PR, CI"]), ("You", ["plan M/L, merge"]),
+             ("Foreman", ["Claude Code", "skill build"]), ("Coder · Droid", ["agent-run droid", "work, worktree"]),
+             ("Reviewer · Codex", ["agent-run auto read", "--writer droid"])]
+    top, lh = 370, 100
+    m = [top + lh * i + lh / 2 for i in range(5)]          # lane middles
+    for i, (name, sub) in enumerate(lanes):
+        s.lane(top + lh * i, lh, name, sub, last=i == 4)
+    col = [288 + 146.4 * i for i in range(10)]              # step columns
+    bw, bh2 = 140, 82
+
+    def step(c: int, ln: int, title: str, lines: Sequence[str], kind: str = "card") -> None:
+        s.box(col[c] - bw / 2, m[ln] - bh2 / 2, bw, bh2, title, lines, kind=kind, tag="x" if kind == "card" else "",
+              tag_color="build")
+
+    # entry: the Ticket from station 5
+    s.path([(1560, ay + ah), (1560, 320), (col[0], 320), (col[0], m[0] - bh2 / 2 - 2)], color="build")
+    s.text(900, 334, "Ticket + build issue from station 5", 11, "build", 600, mono=True)
+
+    step(0, 0, "Build issue", ["Acceptance", "Validation · Repo"])
+    s.pill(col[0] + 40, m[0] - bh2 / 2, "Todo")
+    step(1, 2, "Plan", ["one Agent Workpad", "files, steps, risks"])
+    s.diamond(col[2], m[1], 136, 92, ["Plan OK?", "M/L: you", "S: foreman"])
+    s.pill(col[2], m[0], "Ready")
+    step(3, 2, "Dispatch", ["factory-start", "worktree + branch"])
+    s.pill(col[3], m[0], "In Progress")
+    step(4, 3, "Implement", ["reproduce first", "write scope only", "no commit or push"])
+    step(5, 2, "Check · ship", ["reruns Validation", "factory-ship"])
+    step(5, 0, "Draft PR", ["Fixes KEY", "CI starts"])
+    s.pill(col[5] + 40, m[0] - bh2 / 2, "Review")
+    s.diamond(col[6], m[4], 136, 92, ["Review", "PASS?", "other family"])
+    s.diamond(col[7], m[0], 136, 92, ["CI", "green?"])
+    step(8, 2, "Hand over", ["gh pr ready", "proof + summary"])
+    s.pill(col[8], m[0] - 28, "In Review")
+    s.diamond(col[9], m[1], 136, 92, ["Merge?", "a person", "one by one"])
+    step(9, 0, "Merged", ["issue → Done", "factory-done"])
+    s.pill(col[9] + 40, m[0] - bh2 / 2, "Done")
+
+    L, R = -bw / 2, bw / 2
+    dx = 68                                                 # half width of a diamond
+    s.path([(col[0], m[0] + bh2 / 2), (col[0], m[2]), (col[1] + L - 2, m[2])], color="build")
+    s.path([(col[1], m[2] - bh2 / 2), (col[1], m[1]), (col[2] - dx - 2, m[1])], color="build")
+    s.path([(col[2] + dx, m[1]), (col[3], m[1]), (col[3], m[2] - bh2 / 2 - 2)], color="build",
+           label="approved", at=(col[2] + 92, m[1] - 8), label_color="build")
+    s.path([(col[3] + R, m[2]), (col[4], m[2]), (col[4], m[3] - bh2 / 2 - 2)], color="build",
+           label="prompt", at=(col[3] + 104, m[2] - 8), label_color="build")
+    s.path([(col[4] + R, m[3]), (col[5] - 35, m[3]), (col[5] - 35, m[2] + bh2 / 2 + 2)], color="build",
+           label="report", at=(col[5] - 29, m[3] + 14), anchor="start", label_color="build")
+    s.path([(col[5], m[2] - bh2 / 2), (col[5], m[0] + bh2 / 2 + 2)], color="build",
+           label="push", at=(col[5] + 6, m[1] + 4), anchor="start", label_color="build")
+    s.path([(col[5] + R, m[2]), (col[6], m[2]), (col[6], m[4] - 48)], color="build",
+           label="diff only", at=(col[6] - 6, m[3] - 20), anchor="end", label_color="build")
+    s.path([(col[6] + dx, m[4]), (col[7], m[4]), (col[7], m[0] + 47)], color="build",
+           label="PASS", at=(col[6] + 74, m[4] - 8), label_color="build")
+    s.path([(col[7] + dx, m[0]), (col[8], m[0]), (col[8], m[2] - bh2 / 2 - 2)], color="build",
+           label="green", at=(col[7] + 76, m[0] - 8), label_color="build")
+    s.path([(col[8] + R, m[2]), (col[8] + 86, m[2]), (col[8] + 86, m[1]), (col[9] - dx - 2, m[1])], color="build")
+    s.path([(col[9], m[1] - 46), (col[9], m[0] + bh2 / 2 + 2)], color="build")
+
+    # rework: everything that fails goes back to the coder, at most two rounds each
+    rb = m[3] + 30
+    s.path([(col[7] - dx, m[0]), (col[7] - 96, m[0]), (col[7] - 96, rb)], color="warn", arrow=False,
+           label="red", at=(col[7] - 76, m[0] - 8), label_color="warn")
+    s.path([(col[6] - dx, m[4]), (col[5] + 55, m[4]), (col[5] + 55, rb)], color="warn", arrow=False,
+           label="BLOCK", at=(col[6] - dx - 6, m[4] + 16), anchor="end", label_color="warn")
+    s.path([(col[5] + 30, m[2] + bh2 / 2), (col[5] + 30, rb)], color="warn", arrow=False,
+           label="gaps", at=(col[5] + 36, m[3] - 8), anchor="start", label_color="warn")
+    s.path([(col[7] - 96, rb), (col[4] + R + 2, rb)], color="warn")
+    s.text(col[4] - bw / 2 - 12, m[3] + 4, "fixes come back here: gaps, BLOCK, CI red (≤ 2 rounds each)", 11,
+           "warn", 600, "end", mono=True)
+
+    # exit: merged and deployed behind a flag that is still off, into station 6
+    s.path([(col[9], m[1] + 46), (col[9], 1031), (275, 1031), (275, 520 + D - 2)], color="build")
+    s.text(960, 1027, "merged · deployed behind a flag (off) → station 6", 11, "build", 600, mono=True)
+
+    # how this machine is set up, and what keeps the lanes safe
+    cy = 885
+    s.card(50, cy, 720, 118, "Setup used here: Droid codes, Codex reviews", [
+        "AGENT_RUN_ORDER=droid,codex",
+        "AGENT_RUN_ALLOW_UNSANDBOXED=droid   # Droid runs shell outside an OS sandbox",
+        "agent-run droid work <wt>  < worker-prompt.md          → the coder",
+        "agent-run auto read <wt> --writer droid  < review.md   → Codex: openai ≠ anthropic"], mono=True)
+    s.card(790, cy, 440, 118, "Lanes and shared gates", [
+        "factory-tick, hourly: sync PRs, opt-in pickup",
+        "factory-chore, nightly · factory-stats, weekly",
+        "kill switch · ≤ 5 PRs waiting · ≤ 3 drafts",
+        "Codex usage < 90% · a usage limit is a skip"])
+    s.card(1250, cy, 320, 118, "With Linear", [
+        "label agent/droid on dispatch",
+        "workpad comment, PR linked back",
+        "Fixes KEY → In Review, Done"])
+
+    s.add(f'<g transform="translate(0,{D})">')
+    s.band(486, 940, "experiment", "experiment", "stations 6–8")
 
     # ---------------------------------------------------------------- row C: experiment main line
     cy0 = 520
     s.box(110, cy0, 300, 190, "6 · Setup experiment", ["Baseline, target audience", "Eligible users, exposure",
           "Sample size, MDE, significance", "Buckets without overlap", "Flag on / off · events",
           "Primary · secondary · guardrail"], "06-experiment.md = PRD draft 3", tag="x", tag_color="experiment")
-    s.path([(275, by + bh), (275, cy0 - 2)], color="build")
     g3 = (510, cy0 + 95)
     s.diamond(*g3, 140, 100, ["G3 · Launch", "enough to", "launch?"])
     s.path([(410, g3[1]), (439, g3[1])])
@@ -222,9 +319,9 @@ def draw(theme: str) -> str:
     s.box(890, 940, 220, 104, "4.1 · fixable", ["fix it, then the launch", "review again"], "↺ back to 6", kind="gate")
     s.box(1140, 940, 230, 104, "4.2 · not fixable", ["new ticket at the lever", "or the segments"], kind="warn")
     s.path([(890, 992), (70, 992), (70, cy0 + 120), (108, cy0 + 120)], color="gate")
-    s.path([(1370, 992), (1696, 992), (1696, 300), (870, 300), (870, ay + ah + 2)], color="warn")
-    s.path([(870, 300), (470, 300), (470, ay + ah + 2)], color="warn")
-    s.text(1150, 313, "case 4.2 → new ticket at station 2 or 3", 11, "warn", 600, "middle", mono=True)
+    s.path([(1370, 992), (1696, 992), (1696, 304 - D), (870, 304 - D), (870, ay + ah + 2 - D)], color="warn")
+    s.path([(870, 304 - D), (470, 304 - D), (470, ay + ah + 2 - D)], color="warn")
+    s.text(1150, 298 - D, "case 4.2 → new ticket at station 2 or 3", 11, "warn", 600, "middle", mono=True)
 
     # ---------------------------------------------------------------- row E: G5 cases
     ebus = 1080
@@ -264,14 +361,14 @@ def draw(theme: str) -> str:
     s.box(1400, 1352, 210, 64, "New ticket", ["new root-cause hypothesis"], kind="warn")
 
     # ---------------------------------------------------------------- learning feedback (dashed)
-    s.path([(1610, 1384), (1708, 1384), (1708, 84), (290, 84), (290, ay - 2)], color="learn", dashed=True)
-    s.text(1700, 98, "↻ case 3: learning → growth objective (1)", 11, "learn", 600, "end", mono=True)
-    s.path([(400, fy + 92), (400, 1440), (40, 1440), (40, 280), (220, 280), (220, ay + ah + 2)],
+    s.path([(1610, 1384), (1708, 1384), (1708, 84 - D), (290, 84 - D), (290, ay - 2 - D)], color="learn", dashed=True)
+    s.text(1700, 98 - D, "↻ case 3: learning → growth objective (1)", 11, "learn", 600, "end", mono=True)
+    s.path([(400, fy + 92), (400, 1440), (40, 1440), (40, 280 - D), (220, 280 - D), (220, ay + ah + 2 - D)],
            color="learn", dashed=True)
     s.path([(980, 1416), (980, 1440), (400, 1440)], color="learn", dashed=True, arrow=False)
     s.path([(1200, fy + 92), (1200, 1440), (980, 1440)], color="learn", dashed=True, arrow=False)
     s.path([(640, 1416), (640, 1440)], color="learn", dashed=True, arrow=False)
-    s.path([(220, 280), (420, 280), (420, ay + ah + 2)], color="learn", dashed=True)
+    s.path([(220, 280 - D), (420, 280 - D), (420, ay + ah + 2 - D)], color="learn", dashed=True)
     s.text(56, 1458, "↻ cases 1 and 2: learning.md feeds the objective (1) and the lever (2)", 11, "learn", 600,
            "start", mono=True)
 
@@ -299,6 +396,7 @@ def draw(theme: str) -> str:
     s.text(1260, ly + 74, "factory-* lanes run build on a schedule.", 12, "muted")
     s.text(1260, ly + 98, "Skill-context fit ↻ signals from every step improve the skills;", 12, "learn", 600)
     s.text(1260, ly + 116, "with Linear: bet = project, station = document, gate = update", 12, "muted")
+    s.add("</g>")
     s.add("</svg>")
     return "\n".join(s.out) + "\n"
 
