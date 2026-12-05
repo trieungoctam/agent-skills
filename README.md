@@ -115,6 +115,21 @@ The diagram is drawn by [`docs/assets/flow.py`](docs/assets/flow.py), so it chan
 Linear: the bet is a project, each station a document, each gate a project update. People who do not read code
 follow along there.
 
+## Why `build` is different
+
+Leave it running and it still will not surprise you. Every property below is enforced by a script, a flag or
+a rule, and the tools are the ones you already have.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/build-dark.svg">
+    <img alt="Why build is different: 11 coding agents behind one command; one issue, one worktree, one branch, one PR; two model families on every change; zero merges by an agent. Cards: any agent you already have, one issue one worktree, proof not promises, cross-model review, people merge, bounded rework, safe by default, nothing secret ships, runs on a schedule, never piles work on you, Linear stays in sync, measured not assumed. Tools: coding agent CLIs, git worktrees, GitHub CLI, pull requests, GitHub Actions, rulesets, jq, Linear MCP, linear.py, bash, Python standard library, launchd, cron, shellcheck." src="docs/assets/build-light.svg" width="100%">
+  </picture>
+</p>
+
+More in [docs/build.md](docs/build.md). The picture is drawn by
+[`docs/assets/build_highlights.py`](docs/assets/build_highlights.py).
+
 ## Five skills
 
 | Skill | Question it answers | You decide |
