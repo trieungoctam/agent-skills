@@ -21,6 +21,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The build part of that diagram is drawn as swimlanes: Linear and GitHub, you, the foreman, Droid as coder
   and Codex as reviewer, with every hand-off, the issue state at each step, the rework paths and the real
   `agent-run` commands.
+- README section "Why `build` is different": four headline numbers, twelve properties each tied to the script,
+  flag or rule that enforces it, and the tools it runs on (`docs/assets/build_highlights.py`).
 
 ## [0.1.0] - 2026-12-05
 
