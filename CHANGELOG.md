@@ -5,19 +5,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- `build`: `factory-chore` (chore lane with a small bash contract, cross-model review, draft PR, optional Linear
-  issue), `factory-tick` (hourly sync, opt-in pickup) and `factory-stats` (PRs per agent, hours to merge, rework).
-- Shared lane gates: kill switch, review queue, drafts in flight, Codex usage window; usage limits are skips.
-- `FACTORY_REPO=owner/repo` for remotes behind an SSH host alias.
-
-### Fixed
-- `agent-run`: a missing login-check program now means "not logged in" (exit 4) instead of a crash.
-
-## [0.1.0]
+## [0.1.0] - 2026-12-05
 
 ### Added
-- Four skills on one production line: `discover` (stations 1–5, gates G1–G2, `discovery.py` for segment
+- Three stages on one production line: `discover` (stations 1–5, gates G1–G2, `discovery.py` for segment
   scans and opportunity scores), `build` (software factory: worktree per issue, draft PR, cross-model review;
   agents never merge) and `experiment` (stations 6–8, gates G3–G5, `expstats.py` for sample size, MDE, SRM,
   sequential monitoring, readout with Holm correction and false positive risk).
@@ -34,4 +25,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Gemini, Cursor, OpenCode, Amp, Antigravity, Kimi), or for one project.
 - Routing evals (`tools/trigger_eval.py`: recall, false triggers and precision with Wilson intervals) and
   skill lint (`tools/check_skills.py`).
+- `build`: `factory-chore` (chore lane with a small bash contract, cross-model review, draft PR, optional Linear
+  issue), `factory-tick` (hourly sync, opt-in pickup) and `factory-stats` (PRs per agent, hours to merge, rework).
+- Shared lane gates: kill switch, review queue, drafts in flight, Codex usage window; usage limits are skips.
+- `FACTORY_REPO=owner/repo` for remotes behind an SSH host alias.
 - CI on Linux (Python 3.12, 3.13) and macOS system Python, with shellcheck.
+
+[Unreleased]: https://github.com/trieungoctam/product-factory/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/trieungoctam/product-factory/releases/tag/v0.1.0
