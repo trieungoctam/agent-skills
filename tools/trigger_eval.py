@@ -28,6 +28,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -212,8 +213,11 @@ def main() -> int:
         print(".", end="", file=sys.stderr, flush=True)
         return c["id"], r, tools, model
 
-    with ThreadPoolExecutor(max_workers=a.parallel) as pool:
-        results = list(pool.map(one, jobs))
+    try:
+        with ThreadPoolExecutor(max_workers=a.parallel) as pool:
+            results = list(pool.map(one, jobs))
+    finally:
+        shutil.rmtree(box, ignore_errors=True)  # the sandbox repo is throwaway
     print(file=sys.stderr)
 
     runs: Dict[str, List[Tuple[str, List[str]]]] = defaultdict(list)
