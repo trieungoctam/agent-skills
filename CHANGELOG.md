@@ -5,6 +5,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-05
+
+### Fixed
+- `build`: `factory-chore` runs `chore_verify` on the untouched target before the writer starts. A check that
+  already passes measures nothing, so the run stops, removes its worktree and branch, and names the chore to
+  fix, without spending a writer run.
+- `build`: the chore reviewer writes in `FACTORY_REVIEW_LANGUAGE` (default English), since its review becomes
+  the PR body. Before, a reviewer that loaded the user's global rules could answer in the user's language.
+
+### Changed
+- README is now a landing page with a detailed diagram of the whole loop, in light and dark: stations 1–8,
+  gates G1–G5, the build hand-off, monitor cases 1–4, decision cases 1–3 and the learning feedback.
+  `docs/assets/flow.py` draws it and fails on text that overflows its box.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
@@ -31,5 +45,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `FACTORY_REPO=owner/repo` for remotes behind an SSH host alias.
 - CI on Linux (Python 3.12, 3.13) and macOS system Python, with shellcheck.
 
-[Unreleased]: https://github.com/trieungoctam/product-factory/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/trieungoctam/product-factory/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/trieungoctam/product-factory/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/trieungoctam/product-factory/releases/tag/v0.1.0
