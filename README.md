@@ -62,7 +62,7 @@ the objective and the lever.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.svg">
-    <img alt="The product-factory loop: discover (stations 1 to 5, gates G1 and G2), build (issue to a reviewed PR that a person merges), experiment (stations 6 to 8, gates G3 to G5, monitor cases 1 to 4, decision cases 1 to 3), and learning feedback to the objective and the lever." src="docs/assets/flow-light.svg" width="100%">
+    <img alt="The product-factory loop: discover (stations 1 to 5, gates G1 and G2), build (swimlanes for Linear and GitHub, you, the foreman, Droid as coder and Codex as reviewer, from issue to a person's merge), experiment (stations 6 to 8, gates G3 to G5, monitor cases 1 to 4, decision cases 1 to 3), and learning feedback to the objective and the lever." src="docs/assets/flow-light.svg" width="100%">
   </picture>
 </p>
 
@@ -71,9 +71,16 @@ the objective and the lever.
 
 - **Top row, `discover`.** Stations 1–5 run left to right. At **G1** you confirm the lever to move, and at
   **G2** the problem worth solving. Station 5 ends with a build issue and its `Ticket`.
-- **Middle row, `build`.** The issue runs right to left. A worker codes in its own worktree, proves the change
-  with tests, lint and types, and opens a draft PR. Another model family reviews it, and BLOCK sends it back to
-  the writer. **A person merges.** The change ships behind a flag that is still off.
+- **Middle, `build`, in swimlanes.** Each lane is one actor: Linear and GitHub (the issue state), you, the
+  foreman, the coder and the reviewer. The setup shown is Droid as coder and Codex as reviewer.
+  1. The foreman plans the issue in one workpad comment. You approve plans of size M or L.
+  2. The foreman dispatches: `factory-start` makes a worktree and a branch, and Droid gets the prompt.
+  3. Droid reproduces first, edits only the write scope, and never commits.
+  4. The foreman reruns every Validation command and opens a draft PR with `factory-ship`.
+  5. Codex reviews the diff alone, from another model family.
+  6. CI must be green, then the PR goes to In Review.
+  Gaps, BLOCK and red CI all go back to the coder, at most two rounds each. **A person merges**, one PR at a
+  time. The change ships behind a flag that is still off.
 - **Station 6–7.** **G3** asks whether the plan is good enough to launch. At each monitor look (**G4**) you
   pick one of four cases:
   - case 1, normal: run to full sample;
