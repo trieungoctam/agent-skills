@@ -21,20 +21,94 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-**product-factory** is a production line for growth bets, built as agent skills. Agents find what is worth
-building, build it, and test whether it worked, using whichever coding agents you already have. People decide
-at every gate, and every number comes from a script anyone can re-run.
+<h3 align="center">Find what is worth building. Build it safely. Prove it worked.</h3>
 
-```mermaid
-flowchart LR
-    D["<b>discover</b><br/>what is worth building?"] -- "build issue" --> B["<b>build</b><br/>issue → reviewed PR"]
-    B -- "merged behind a flag" --> E["<b>experiment</b><br/>did it work?"]
-    E -- "learning" --> D
-    H(["<b>handoff</b><br/>ask another agent"]) -.- B
-    L(["<b>linear</b><br/>status, docs, decisions"]) -.- D & B & E
-```
+<p align="center">
+  A production line for growth bets, built as agent skills.<br/>
+  Your coding agents do the legwork, scripts compute the numbers, and <b>you decide at every gate</b>.
+</p>
 
-## Skills
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🔍 Find it
+**`discover`** turns a business goal into the one metric to move, finds the segment that behaves differently,
+scores the underserved need, and ends with a prototype and one build issue.
+
+</td>
+<td width="33%" valign="top">
+
+### 🛠 Build it
+**`build`** hands the issue to any coding agent you have, in its own worktree. It ships a verified draft PR,
+reviewed by a model from another family. A person merges.
+
+</td>
+<td width="33%" valign="top">
+
+### 📈 Prove it
+**`experiment`** sizes a pre-registered A/B test, monitors it at D1, D3, D7 and D14, and writes the readout:
+accept, reject or root cause, plus the lesson.
+
+</td>
+</tr>
+</table>
+
+## The loop
+
+Eight stations, five human gates, and every way back. A bet that fails still teaches: its learning goes back to
+the objective and the lever.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.svg">
+    <img alt="The product-factory loop: discover (stations 1 to 5, gates G1 and G2), build (issue to a reviewed PR that a person merges), experiment (stations 6 to 8, gates G3 to G5, monitor cases 1 to 4, decision cases 1 to 3), and learning feedback to the objective and the lever." src="docs/assets/flow-light.svg" width="100%">
+  </picture>
+</p>
+
+<details>
+<summary><b>How to read it</b></summary>
+
+- **Top row, `discover`.** Stations 1–5 run left to right. At **G1** you confirm the lever to move, and at
+  **G2** the problem worth solving. Station 5 ends with a build issue and its `Ticket`.
+- **Middle row, `build`.** The issue runs right to left. A worker codes in its own worktree, proves the change
+  with tests, lint and types, and opens a draft PR. Another model family reviews it, and BLOCK sends it back to
+  the writer. **A person merges.** The change ships behind a flag that is still off.
+- **Station 6–7.** **G3** asks whether the plan is good enough to launch. At each monitor look (**G4**) you
+  pick one of four cases:
+  - case 1, normal: run to full sample;
+  - case 2, abnormal: fix while running;
+  - case 3, pause and rerun: back to 6;
+  - case 4, kill because of negative impact: 4.1 fix and review the launch again, or 4.2 open a new ticket at
+    the lever or the segments.
+- **Station 8.** **G5** closes the bet:
+  - case 1, accept: roll out the final variant, or run a follow-up to pick it;
+  - case 2, reject: run longer, or stop and keep control;
+  - case 3, root cause: the drop-off is still there, so reanalyze the data and write a new hypothesis.
+- **Dashed lines** are learning. Cases 1 and 2 feed the objective and the lever. Case 3 feeds the objective.
+
+The diagram is drawn by [`docs/assets/flow.py`](docs/assets/flow.py), so it changes with the code.
+</details>
+
+## Who does what
+
+| Station | Agents prepare | You decide | Skill |
+|---|---|---|---|
+| 1 Objective | PRD draft 1 from the business goal | the goal and its metric | `discover` |
+| 2 Lever | metric tree, scorecard, candidate levers | **G1**: the lever to move | `discover` |
+| 3 Segments | segments, abnormal signals, a cause hypothesis (`discovery.py`) | which signal to chase | `discover` |
+| 4 Outcomes | jobs to be done, opportunity scores (`discovery.py`) | **G2**: the problem worth solving | `discover` |
+| 5 Solution | PRD draft 2, prototype, usability result, build issue | which solution to build | `discover` |
+| Build | worktree, code, proof of work, draft PR, cross-model review | **the merge** | `build` |
+| 6 Setup | sample size, MDE, buckets, metrics, PRD draft 3 (`expstats.py`) | **G3**: launch | `experiment` |
+| 7 Monitor | D1/D3/D7/D14 reports, sample-ratio and guardrail checks | **G4**: case 1–4 at each look | `experiment` |
+| 8 Decision | readout, recommendation, `learning.md` | **G5**: accept, reject or root cause | `experiment` |
+
+`handoff` brings in a second opinion from any installed agent at any station. `linear` mirrors the whole bet in
+Linear: the bet is a project, each station a document, each gate a project update. People who do not read code
+follow along there.
+
+## Five skills
 
 | Skill | Question it answers | You decide |
 |---|---|---|
@@ -46,7 +120,7 @@ flowchart LR
 
 Each skill works on its own. The stages hand over through one `Ticket` document, in Linear or in the repo.
 
-## Install
+## Quick start
 
 <table>
 <tr><td><b>Claude Code</b></td><td>

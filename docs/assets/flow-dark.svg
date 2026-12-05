@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1640" viewBox="0 0 1720 1640" role="img" aria-label="The product-factory loop: discover (stations 1 to 5, gates G1 and G2), build (issue to reviewed and merged PR), experiment (stations 6 to 8, gates G3 to G5, cases 1 to 4), and learning feedback back to the objective and the lever.">
+<defs>
+<marker id="a-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker>
+<marker id="a-gate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#60a5fa"/></marker>
+<marker id="a-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/></marker>
+<marker id="a-learn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker>
+<marker id="a-build" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#34d399"/></marker>
+</defs>
+<rect width="1720" height="1640" rx="24" fill="#0b1120"/>
+<text x="860" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#f1f5f9" text-anchor="middle">One loop, eight stations: people decide, agents prepare, scripts compute</text>
+<text x="860" y="68" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="middle">Every arrow below is a real hand-off in the pack. Diamonds are human gates; nothing passes them without a person.</text>
+<rect x="24" y="92" width="1672" height="196" rx="16" fill="#131a33"/>
+<rect x="24" y="92" width="6" height="196" rx="3" fill="#818cf8"/>
+<text x="56" y="114" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#818cf8" text-anchor="start">discover</text>
+<text x="134" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">stations 1–5</text>
+<rect x="24" y="318" width="1672" height="138" rx="16" fill="#0d211c"/>
+<rect x="24" y="318" width="6" height="138" rx="3" fill="#34d399"/>
+<text x="56" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#34d399" text-anchor="start">build</text>
+<text x="110" y="340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">issue → reviewed PR → a person merges</text>
+<rect x="24" y="486" width="1672" height="940" rx="16" fill="#0c1d2b"/>
+<rect x="24" y="486" width="6" height="940" rx="3" fill="#38bdf8"/>
+<text x="56" y="508" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#38bdf8" text-anchor="start">experiment</text>
+<text x="150" y="508" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">stations 6–8</text>
+<rect x="110" y="128" width="220" height="130" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="110" y="128" width="220" height="5" rx="2" fill="#818cf8"/>
+<text x="220" y="153" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">1 · Growth objective</text>
+<text x="220" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Business goal → one metric</text>
+<text x="220" y="189" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">PRD draft 1</text>
+<text x="220" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Agent drafts, you edit</text>
+<text x="220" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">01-objective.md</text>
+<rect x="360" y="128" width="220" height="130" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="360" y="128" width="220" height="5" rx="2" fill="#818cf8"/>
+<text x="470" y="153" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">2 · Growth lever</text>
+<text x="470" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Metric tree</text>
+<text x="470" y="189" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Pyramid scorecard</text>
+<text x="470" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">One lever to move</text>
+<text x="470" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">02-lever.md</text>
+<polygon points="665,145.0 740.0,193.0 665,241.0 590.0,193.0" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="665" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle">G1 · Lever</text>
+<text x="665" y="197" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">the lever</text>
+<text x="665" y="213" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">to move?</text>
+<rect x="750" y="128" width="220" height="130" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="750" y="128" width="220" height="5" rx="2" fill="#818cf8"/>
+<text x="860" y="153" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">3 · Segmentation</text>
+<text x="860" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Basic &amp; advanced segments</text>
+<text x="860" y="189" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Abnormal signals</text>
+<text x="860" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Correlation → causality</text>
+<text x="860" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">03-segments.md</text>
+<rect x="1000" y="128" width="220" height="130" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="1000" y="128" width="220" height="5" rx="2" fill="#818cf8"/>
+<text x="1110" y="153" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">4 · Outcomes</text>
+<text x="1110" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">JTBD, job map</text>
+<text x="1110" y="189" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Desired outcomes</text>
+<text x="1110" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Opportunity score</text>
+<text x="1110" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">04-outcomes.md</text>
+<polygon points="1305,145.0 1380.0,193.0 1305,241.0 1230.0,193.0" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="1305" y="181" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle">G2 · Problem</text>
+<text x="1305" y="197" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">worth</text>
+<text x="1305" y="213" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">solving?</text>
+<rect x="1390" y="128" width="290" height="130" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="1390" y="128" width="290" height="5" rx="2" fill="#818cf8"/>
+<text x="1535" y="153" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">5 · Solution (growth tool)</text>
+<text x="1535" y="173" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">PRD draft 2 · UI prototype</text>
+<text x="1535" y="189" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Usability test, UX metrics</text>
+<text x="1535" y="205" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Frequentist / Bayesian read</text>
+<text x="1535" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">05-solution.md + build issue</text>
+<path d="M330,193 L358,193" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M580,193 L589,193" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M740,193 L748,193" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<text x="744" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#94a3b8" text-anchor="middle">go</text>
+<path d="M970,193 L998,193" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M1220,193 L1229,193" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M1380,193 L1388,193" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<text x="1384" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#94a3b8" text-anchor="middle">go</text>
+<text x="665" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#60a5fa" text-anchor="middle">rework ↺ 1–2 · drop</text>
+<text x="1305" y="278" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#60a5fa" text-anchor="middle">back to 3 · drop</text>
+<path d="M1560,258 L1560,350" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<text x="1572" y="283" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#34d399" text-anchor="start">Ticket</text>
+<rect x="1440" y="352" width="240" height="92" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="1440" y="352" width="240" height="5" rx="2" fill="#34d399"/>
+<text x="1560" y="377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Build issue</text>
+<text x="1560" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Repo, acceptance, scope</text>
+<text x="1560" y="413" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Ticket travels with it</text>
+<rect x="1180" y="352" width="230" height="92" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="1180" y="352" width="230" height="5" rx="2" fill="#34d399"/>
+<text x="1295" y="377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Worker in a worktree</text>
+<text x="1295" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">any installed agent</text>
+<text x="1295" y="413" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">never on the default branch</text>
+<rect x="920" y="352" width="230" height="92" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="920" y="352" width="230" height="5" rx="2" fill="#34d399"/>
+<text x="1035" y="377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Proof of work</text>
+<text x="1035" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">tests · lint · types</text>
+<text x="1035" y="413" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">→ draft PR, Fixes KEY</text>
+<rect x="660" y="352" width="230" height="92" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="660" y="352" width="230" height="5" rx="2" fill="#34d399"/>
+<text x="775" y="377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Cross-model review</text>
+<text x="775" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">handoff: another family</text>
+<text x="775" y="413" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">PASS or BLOCK, 2 rounds</text>
+<polygon points="552,354.0 612.0,398.0 552,442.0 492.0,398.0" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="552" y="386" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle">Merge?</text>
+<text x="552" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">a person</text>
+<text x="552" y="418" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">merges</text>
+<rect x="110" y="352" width="330" height="92" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="110" y="352" width="330" height="5" rx="2" fill="#34d399"/>
+<text x="275" y="377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Shipped behind a flag (off)</text>
+<text x="275" y="397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">merged, deployed, not exposed</text>
+<text x="275" y="413" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">factory-tick keeps PRs on the real base</text>
+<path d="M1440,398 L1412,398" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<path d="M1180,398 L1152,398" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<path d="M920,398 L892,398" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<path d="M660,398 L614,398" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<text x="637" y="390" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#34d399" text-anchor="middle">PASS</text>
+<path d="M492,398 L442,398" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<path d="M775,444 L775,458 L1295,458 L1295,446" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<text x="1035" y="454" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">BLOCK → the writer fixes</text>
+<rect x="110" y="520" width="300" height="190" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="110" y="520" width="300" height="5" rx="2" fill="#38bdf8"/>
+<text x="260" y="545" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">6 · Setup experiment</text>
+<text x="260" y="565" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Baseline, target audience</text>
+<text x="260" y="581" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Eligible users, exposure</text>
+<text x="260" y="597" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Sample size, MDE, significance</text>
+<text x="260" y="613" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Buckets without overlap</text>
+<text x="260" y="629" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Flag on / off · events</text>
+<text x="260" y="645" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Primary · secondary · guardrail</text>
+<text x="260" y="699" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">06-experiment.md = PRD draft 3</text>
+<path d="M275,444 L275,518" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-build)"/>
+<polygon points="510,565.0 580.0,615 510,665.0 440.0,615" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="510" y="603" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle">G3 · Launch</text>
+<text x="510" y="619" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">enough to</text>
+<text x="510" y="635" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">launch?</text>
+<path d="M410,615 L439,615" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M510,565 L510,506 L360,506 L360,518" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<text x="440" y="500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#60a5fa" text-anchor="middle">not yet → back to 6</text>
+<rect x="620" y="560" width="220" height="110" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="620" y="560" width="220" height="5" rx="2" fill="#38bdf8"/>
+<text x="730" y="585" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">7 · Monitor</text>
+<text x="730" y="605" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Reports D1 · D3 · D7 · D14</text>
+<text x="730" y="621" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">SRM and guardrail checks</text>
+<text x="730" y="659" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">07-monitor-dN.md</text>
+<rect x="652" y="531" width="155" height="22" rx="11" fill="#f1f5f9"/>
+<text x="730" y="546" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0b1120" text-anchor="middle">expstats.py monitor</text>
+<path d="M580,615 L618,615" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<text x="598" y="607" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#60a5fa" text-anchor="middle">launch</text>
+<polygon points="935,565.0 1000.0,615 935,665.0 870.0,615" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="935" y="611" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle">G4 · Each look</text>
+<text x="935" y="627" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">which case?</text>
+<path d="M840,615 L868,615" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<rect x="1040" y="575" width="190" height="80" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="1135" y="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Case 1 · normal</text>
+<text x="1135" y="620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">run to full sample</text>
+<text x="1135" y="636" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">and significance</text>
+<path d="M1000,615 L1038,615" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="1262" y="560" width="210" height="110" rx="10" fill="#111827" stroke="#334155" stroke-width="1.6"/>
+<rect x="1262" y="560" width="210" height="5" rx="2" fill="#38bdf8"/>
+<text x="1367" y="585" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">8 · Decision</text>
+<text x="1367" y="605" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Readout + agent's advice</text>
+<text x="1367" y="621" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Accept · Reject · Root cause</text>
+<text x="1367" y="659" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">08-readout.md</text>
+<path d="M1230,615 L1260,615" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<polygon points="1580,563.0 1655.0,615 1580,667.0 1505.0,615" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="1580" y="603" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle">G5 · Decision</text>
+<text x="1580" y="619" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">you choose</text>
+<text x="1580" y="635" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#60a5fa" text-anchor="middle">the case</text>
+<path d="M1472,615 L1503,615" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M935,665 L935,760" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M255,760 L1130,760" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M255,760 L255,788" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="140" y="790" width="230" height="104" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="255" y="815" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Case 3 · pause, update</text>
+<text x="255" y="835" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">turn off, update, rerun</text>
+<text x="255" y="851" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">(no negative impact)</text>
+<text x="255" y="883" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">↺ back to 6</text>
+<path d="M140,842 L92,842 L92,670 L108,670" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<path d="M680,760 L680,788" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="600" y="790" width="230" height="104" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="715" y="815" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Case 2 · abnormal</text>
+<text x="715" y="835" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">stop, fix while running</text>
+<text x="715" y="851" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">the test keeps its data</text>
+<text x="715" y="883" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">↺ continue at 7</text>
+<path d="M790,790 L790,672" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<path d="M1130,760 L1130,788" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="1015" y="790" width="230" height="104" rx="10" fill="#2a1f08" stroke="#fbbf24" stroke-width="1.6"/>
+<text x="1130" y="815" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#fbbf24" text-anchor="middle">Case 4 · kill</text>
+<text x="1130" y="835" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">stop for good</text>
+<text x="1130" y="851" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">(negative impact)</text>
+<path d="M1130,894 L1130,920 L1000,920 L1000,938" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<path d="M1130,920 L1255,920 L1255,938" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<rect x="890" y="940" width="220" height="104" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="1000" y="965" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">4.1 · fixable</text>
+<text x="1000" y="985" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">fix it, then the launch</text>
+<text x="1000" y="1001" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">review again</text>
+<text x="1000" y="1033" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">↺ back to 6</text>
+<rect x="1140" y="940" width="230" height="104" rx="10" fill="#2a1f08" stroke="#fbbf24" stroke-width="1.6"/>
+<text x="1255" y="965" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#fbbf24" text-anchor="middle">4.2 · not fixable</text>
+<text x="1255" y="985" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">new ticket at the lever</text>
+<text x="1255" y="1001" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">or the segments</text>
+<path d="M890,992 L70,992 L70,640 L108,640" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<path d="M1370,992 L1696,992 L1696,300 L870,300 L870,260" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<path d="M870,300 L470,300 L470,260" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<text x="1150" y="313" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle">case 4.2 → new ticket at station 2 or 3</text>
+<path d="M1580,667 L1580,1080" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M520,1080 L1580,1080" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M520,1080 L520,1108" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="410" y="1110" width="220" height="86" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="520" y="1135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Case 1 · accept</text>
+<text x="520" y="1155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">control and variant</text>
+<text x="520" y="1171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">differ significantly</text>
+<path d="M1000,1080 L1000,1108" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="890" y="1110" width="220" height="86" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.2"/>
+<text x="1000" y="1135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Case 2 · reject</text>
+<text x="1000" y="1155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">no significant</text>
+<text x="1000" y="1171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">difference</text>
+<path d="M1500,1080 L1500,1108" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<rect x="1390" y="1110" width="230" height="86" rx="10" fill="#2a1f08" stroke="#fbbf24" stroke-width="1.6"/>
+<text x="1505" y="1135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#fbbf24" text-anchor="middle">Case 3 · root cause</text>
+<text x="1505" y="1155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">the drop-off is still there,</text>
+<text x="1505" y="1171" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">variants did not differ</text>
+<path d="M470,1196 L470,1216 L400,1216 L400,1234" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<path d="M570,1196 L570,1216 L640,1216 L640,1234" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="300" y="1236" width="200" height="92" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="400" y="1261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">1.1 · final variant</text>
+<text x="400" y="1281" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">one clear winner</text>
+<text x="400" y="1297" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">→ roll out</text>
+<rect x="540" y="1236" width="200" height="92" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="640" y="1261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">1.2 · hard to pick</text>
+<text x="640" y="1281" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">2+ variants close</text>
+<text x="640" y="1297" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">to each other</text>
+<path d="M640,1328 L640,1350" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<rect x="530" y="1352" width="220" height="64" rx="10" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="640" y="1377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">Follow-up experiment</text>
+<text x="640" y="1397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">keep the winner → roll out</text>
+<path d="M950,1196 L950,1216 L880,1216 L880,1234" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M1050,1196 L1050,1216 L1130,1216 L1130,1234" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<rect x="780" y="1236" width="200" height="92" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.2"/>
+<text x="880" y="1261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">2.1 · run longer</text>
+<text x="880" y="1281" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">still worth a look?</text>
+<rect x="1020" y="1236" width="220" height="92" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.2"/>
+<text x="1130" y="1261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">2.2 · stop here</text>
+<text x="1130" y="1281" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">reject; keep control</text>
+<text x="1130" y="1297" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">or the variant</text>
+<path d="M830,1328 L830,1350" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M930,1328 L930,1330 L1010,1330 L1010,1350" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<rect x="770" y="1352" width="120" height="64" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.2"/>
+<text x="830" y="1377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">2.1.2 · changed</text>
+<text x="830" y="1397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">↺ to case 1</text>
+<rect x="905" y="1352" width="210" height="64" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.2"/>
+<text x="1010" y="1377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#f1f5f9" text-anchor="middle">2.1.1 · no change</text>
+<text x="1010" y="1397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">reject, as in 2.2</text>
+<path d="M1115,1384 L1130,1384 L1130,1330" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-line)"/>
+<path d="M770,1384 L757,1384 L757,1170 L632,1170" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<path d="M1505,1196 L1505,1234" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<rect x="1400" y="1236" width="210" height="92" rx="10" fill="#2a1f08" stroke="#fbbf24" stroke-width="1.6"/>
+<text x="1505" y="1261" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#fbbf24" text-anchor="middle">Reanalyze the data</text>
+<text x="1505" y="1281" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">the root cause was not</text>
+<text x="1505" y="1297" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">the one tested</text>
+<path d="M1505,1328 L1505,1350" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-warn)"/>
+<rect x="1400" y="1352" width="210" height="64" rx="10" fill="#2a1f08" stroke="#fbbf24" stroke-width="1.6"/>
+<text x="1505" y="1377" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#fbbf24" text-anchor="middle">New ticket</text>
+<text x="1505" y="1397" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">new root-cause hypothesis</text>
+<path d="M1610,1384 L1708,1384 L1708,84 L290,84 L290,126" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-learn)"/>
+<text x="1700" y="98" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f59e0b" text-anchor="end">↻ case 3: learning → growth objective (1)</text>
+<path d="M400,1328 L400,1440 L40,1440 L40,280 L220,280 L220,260" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-learn)"/>
+<path d="M980,1416 L980,1440 L400,1440" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M1200,1328 L1200,1440 L980,1440" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M640,1416 L640,1440" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M220,280 L420,280 L420,260" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-learn)"/>
+<text x="56" y="1458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f59e0b" text-anchor="start">↻ cases 1 and 2: learning.md feeds the objective (1) and the lever (2)</text>
+<rect x="24" y="1490" width="1672" height="126" rx="16" fill="#111827" stroke="#334155"/>
+<text x="48" y="1518" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f1f5f9" text-anchor="start">Legend</text>
+<polygon points="66,1536.0 83.0,1548 66,1560.0 49.0,1548" fill="#0f1e3d" stroke="#60a5fa" stroke-width="1.6"/>
+<text x="66" y="1552" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#60a5fa" text-anchor="middle"></text>
+<text x="92" y="1552" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">human gate: a person decides</text>
+<rect x="50" y="1570" width="32" height="20" rx="5" fill="#2a1f08" stroke="#fbbf24"/>
+<text x="92" y="1585" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">problem, negative impact</text>
+<path d="M310,1548 L350,1548" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-learn)"/>
+<text x="360" y="1552" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">learning feedback</text>
+<path d="M310,1580 L350,1580" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a-gate)"/>
+<text x="360" y="1584" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">decision path, ↺ back to a step</text>
+<rect x="593" y="1537" width="64" height="22" rx="11" fill="#f1f5f9"/>
+<text x="625" y="1552" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0b1120" text-anchor="middle">script</text>
+<text x="660" y="1552" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">numbers from a script, not the model</text>
+<rect x="592" y="1574" width="26" height="8" rx="2" fill="#818cf8"/>
+<text x="624" y="1583" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">skill discover</text>
+<rect x="732" y="1574" width="26" height="8" rx="2" fill="#34d399"/>
+<text x="764" y="1583" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">skill build</text>
+<rect x="872" y="1574" width="26" height="8" rx="2" fill="#38bdf8"/>
+<text x="904" y="1583" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="start">skill experiment</text>
+<text x="1260" y="1524" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="650" fill="#f1f5f9" text-anchor="middle">Skills guide all eight stations.</text>
+<text x="1260" y="1546" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Scripts compute: discovery.py (3–4), expstats.py (6–8),</text>
+<text x="1260" y="1564" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">factory-* lanes run build on a schedule.</text>
+<text x="1260" y="1588" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#f59e0b" text-anchor="middle">Skill-context fit ↻ signals from every step improve the skills;</text>
+<text x="1260" y="1606" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">with Linear: bet = project, station = document, gate = update</text>
+</svg>
