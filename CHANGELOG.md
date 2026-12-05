@@ -18,6 +18,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - README is now a landing page with a detailed diagram of the whole loop, in light and dark: stations 1–8,
   gates G1–G5, the build hand-off, monitor cases 1–4, decision cases 1–3 and the learning feedback.
   `docs/assets/flow.py` draws it and fails on text that overflows its box.
+- The build part of that diagram is drawn as swimlanes: Linear and GitHub, you, the foreman, Droid as coder
+  and Codex as reviewer, with every hand-off, the issue state at each step, the rework paths and the real
+  `agent-run` commands.
 
 ## [0.1.0] - 2026-12-05
 
